@@ -1,0 +1,262 @@
+---
+import MobileMenu, { type NavLink } from "./MobileMenu.astro";
+
+export interface Props {
+  resumeUrl?: string;
+}
+
+const { resumeUrl = "/resume" } = Astro.props;
+
+const navLinks: NavLink[] = [
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Work", href: "#work" },
+  { label: "Stack", href: "#stack" },
+];
+---
+
+<header id="site-navbar" class="site-navbar" data-scrolled="false">
+  <div class="navbar-inner">
+    <a href="#top" class="navbar-brand" aria-label="Bhargava A — Back to top">
+      BA<span class="brand-dot">.</span>
+    </a>
+
+    <nav class="navbar-links" aria-label="Primary">
+      <ul class="navbar-list">
+        {navLinks.map((link) => (
+          <li>
+            <a href={link.href} class="navbar-link">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <a href={resumeUrl} class="navbar-resume">
+        Resume <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      class="navbar-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open navigation menu"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<MobileMenu links={navLinks} resumeUrl={resumeUrl} />
+
+<script>
+  const initNavbar = () => {
+    const header = document.getElementById("site-navbar");
+    const toggleBtn = document.getElementById("mobile-menu-toggle") as HTMLButtonElement | null;
+    const mobileMenu = document.getElementById("mobile-menu");
+
+    if (header) {
+      const updateScrollState = () => {
+        const isScrolled = window.scrollY > 24;
+        header.setAttribute("data-scrolled", isScrolled ? "true" : "false");
+      };
+
+      updateScrollState();
+      window.addEventListener("scroll", updateScrollState, { passive: true });
+    }
+
+    if (toggleBtn && mobileMenu) {
+      const closeTriggers = mobileMenu.querySelectorAll("[data-mobile-close]");
+
+      const setMenuOpen = (open: boolean, restoreFocus = false) => {
+        toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        toggleBtn.setAttribute(
+          "aria-label",
+          open ? "Close navigation menu" : "Open navigation menu"
+        );
+
+        if (open) {
+          mobileMenu.removeAttribute("hidden");
+          document.body.style.overflow = "hidden";
+          const firstLink = mobileMenu.querySelector<HTMLElement>("a, button");
+          firstLink?.focus();
+        } else {
+          mobileMenu.setAttribute("hidden", "");
+          document.body.style.overflow = "";
+          if (restoreFocus) {
+            toggleBtn.focus();
+          }
+        }
+      };
+
+      toggleBtn.addEventListener("click", () => {
+        const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
+        setMenuOpen(!isOpen);
+      });
+
+      closeTriggers.forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          setMenuOpen(false);
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !mobileMenu.hasAttribute("hidden")) {
+          setMenuOpen(false, true);
+        }
+      });
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initNavbar, { once: true });
+  } else {
+    initNavbar();
+  }
+</script>
+
+<style>
+  .site-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    height: var(--nav-height, 76px);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      backdrop-filter 0.28s ease;
+  }
+
+  .site-navbar[data-scrolled="true"] {
+    background: rgba(9, 13, 20, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--border-subtle, #202938);
+  }
+
+  .navbar-inner {
+    width: 100%;
+    max-width: var(--container-max, 1320px);
+    height: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary, #F4F5F7);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-dot {
+    color: var(--accent-cyan, #55D6FF);
+  }
+
+  .navbar-links {
+    display: none;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .navbar-list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .navbar-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary, #A1A8B3);
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .navbar-link:hover {
+    color: var(--text-primary, #F4F5F7);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .navbar-resume {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.5rem 1.125rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-visible, #303D50);
+    background: rgba(18, 24, 36, 0.55);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-primary, #F4F5F7);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .navbar-resume:hover {
+    border-color: var(--accent-cyan, #55D6FF);
+    background: rgba(57, 123, 255, 0.16);
+    color: var(--accent-cyan, #55D6FF);
+  }
+
+  .navbar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle, #202938);
+    background: rgba(13, 17, 25, 0.7);
+    color: var(--text-primary, #F4F5F7);
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .navbar-toggle:hover {
+    border-color: var(--border-visible, #303D50);
+    color: var(--accent-cyan, #55D6FF);
+  }
+
+  @media (min-width: 768px) {
+    .navbar-links {
+      display: flex;
+    }
+
+    .navbar-toggle {
+      display: none;
+    }
+  }
+</style>

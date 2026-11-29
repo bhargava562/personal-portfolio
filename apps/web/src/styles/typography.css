@@ -1,0 +1,73 @@
+/* Unified Typography Scale & Hierarchy */
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Hero Display: 42–52px mobile -> 76–88px desktop */
+h1,
+.text-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.625rem, 5.8vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+/* Section Display */
+h2,
+.text-section {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* Card / Subsection Title */
+h3,
+.text-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+/* Body Copy */
+body,
+p,
+.text-body {
+  font-family: var(--font-body);
+  font-size: clamp(0.9375rem, 1.1vw, 1.125rem);
+  line-height: 1.65;
+}
+
+p {
+  color: var(--text-secondary);
+}
+
+/* Monospace Metadata & Eyebrows */
+.text-mono,
+.eyebrow,
+.meta-label,
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6875rem, 0.8vw, 0.8125rem);
+  line-height: 1.4;
+}
+
+.eyebrow,
+.meta-label {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+}

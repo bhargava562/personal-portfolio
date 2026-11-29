@@ -1,0 +1,37 @@
+/* Design System Tokens — Spatial Dark Architecture */
+
+:root {
+  /* Backgrounds */
+  --bg-primary: #050608;
+  --bg-secondary: #090D14;
+  --bg-tertiary: #0D1119;
+
+  /* Surfaces */
+  --surface: #0D1119;
+  --surface-elevated: #121824;
+  --surface-glass: rgba(18, 24, 36, 0.65);
+
+  /* Borders */
+  --border-subtle: #202938;
+  --border-visible: #303D50;
+
+  /* Text */
+  --text-primary: #F4F5F7;
+  --text-secondary: #A1A8B3;
+  --text-muted: #687383;
+
+  /* Accents */
+  --accent-blue: #397BFF;
+  --accent-cyan: #55D6FF;
+  --accent-violet: #9466FF;
+  --accent-green: #51D6A1;
+
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Layout */
+  --container-max: 1320px;
+  --nav-height: 76px;
+}

@@ -1,11 +1,19 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";
+import {
+  SupabaseSnapshotAdapter,
+  type SnapshotCacheStore,
+} from "@portfolio/data-access";
+import { executePortfolioSync } from "./services/sync.service";
 
 export type ApiBindings = CloudflareBindings & {
   SYNC_SECRET?: string;
   PORTFOLIO_DOMAIN?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SECRET_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 };
 
 const ALLOWED_ORIGINS = [
@@ -87,8 +95,8 @@ app.use(
   "*",
   csrf({
     origin: (origin, c) => {
-      // Server-to-server webhook path is authenticated via secret token
-      if (c.req.path === "/sync") {
+      // Server-to-server webhook paths are authenticated via secret token
+      if (c.req.path === "/sync" || c.req.path === "/api/sync/portfolio") {
         return true;
       }
       if (!origin) return true;
@@ -115,8 +123,21 @@ app.get("/health", (c) => {
   });
 });
 
-app.post("/sync", async (c) => {
-  // Protect POST /sync with constant-time SYNC_SECRET comparison
+async function handleSyncRequest(
+  c: Context<{ Bindings: ApiBindings }>
+): Promise<Response> {
+  const expectedSecret = c.env.SYNC_SECRET;
+  if (!expectedSecret) {
+    return c.json(
+      {
+        error: "ServiceUnavailable",
+        message: "Sync authentication is not configured",
+      },
+      503
+    );
+  }
+
+  // Protect sync endpoints with constant-time SYNC_SECRET comparison
   const authHeader = c.req.header("authorization");
   const syncSecretHeader = c.req.header("x-sync-secret");
   let providedToken: string | undefined;
@@ -127,11 +148,9 @@ app.post("/sync", async (c) => {
     providedToken = syncSecretHeader.trim();
   }
 
-  const expectedSecret = c.env.SYNC_SECRET;
   const isAuthorized =
-    Boolean(expectedSecret) &&
     Boolean(providedToken) &&
-    (await timingSafeEqual(providedToken!, expectedSecret!));
+    (await timingSafeEqual(providedToken!, expectedSecret));
 
   if (!isAuthorized) {
     return c.json(
@@ -143,12 +162,47 @@ app.post("/sync", async (c) => {
     );
   }
 
-  return c.json(
-    {
-      message: "Supabase to Cloudflare KV sync not implemented yet",
+  const supabaseUrl = c.env.SUPABASE_URL;
+  const supabaseKey =
+    c.env.SUPABASE_SECRET_KEY || c.env.SUPABASE_SERVICE_ROLE_KEY;
+  const kv = c.env.PORTFOLIO_KV;
+
+  if (!supabaseUrl || !supabaseKey || !kv) {
+    return c.json(
+      {
+        error: "ServiceUnavailable",
+        message: "Sync storage or database bindings are not configured",
+      },
+      503
+    );
+  }
+
+  const source = new SupabaseSnapshotAdapter({
+    supabaseUrl,
+    supabaseKey,
+  });
+
+  const kvCacheStore: SnapshotCacheStore = {
+    async writeSnapshot(json: string): Promise<void> {
+      await kv.put("portfolio:snapshot", json);
     },
-    501
-  );
-});
+  };
+
+  try {
+    const result = await executePortfolioSync(source, kvCacheStore);
+    return c.json(result, 200);
+  } catch {
+    return c.json(
+      {
+        error: "SyncFailed",
+        message: "Portfolio snapshot sync failed",
+      },
+      500
+    );
+  }
+}
+
+app.post("/sync", handleSyncRequest);
+app.post("/api/sync/portfolio", handleSyncRequest);
 
 export default app;

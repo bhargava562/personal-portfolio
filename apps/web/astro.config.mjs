@@ -15,4 +15,9 @@ export default defineConfig({
   security: {
     checkOrigin: true,
   },
+  vite: {
+    server: {
+      allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.io", ".ngrok.app"],
+    },
+  },
 });

@@ -14,7 +14,8 @@
     "build:web": "pnpm --filter @portfolio/web build",
     "build:api": "pnpm --filter @portfolio/api build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r --if-present lint"
+    "lint": "pnpm -r --if-present lint",
+    "sync:portfolio": "pnpm --filter @portfolio/data-access sync:portfolio"
   },
   "keywords": [],
   "author": "",

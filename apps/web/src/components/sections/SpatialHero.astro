@@ -1,0 +1,184 @@
+---
+import portfolioData from "../../data/portfolio.json";
+
+const { profile } = portfolioData;
+const resumeHref = profile.resumeUrl || "/resume";
+---
+
+<section id="top" class="spatial-hero" aria-labelledby="hero-heading">
+  <div class="hero-container">
+    <p class="eyebrow hero-eyebrow">
+      {profile.fullName} &middot; JAVA &middot; BACKEND &middot; AI SYSTEMS
+    </p>
+
+    <h1 id="hero-heading" class="hero-title">
+      Engineering beyond boundaries.
+    </h1>
+
+    <p class="hero-description">
+      {profile.headline}
+    </p>
+
+    <div class="hero-actions">
+      <a href="#work" class="hero-cta hero-cta--primary">
+        <span>Explore my work</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+
+      <a href={resumeHref} class="hero-cta hero-cta--secondary">
+        <span>Download resume</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </div>
+
+  <a href="#about" class="scroll-indicator" aria-label="Scroll to explore about section">
+    <span class="meta-label scroll-indicator-text">SCROLL TO EXPLORE</span>
+    <span class="scroll-indicator-arrow" aria-hidden="true">↓</span>
+  </a>
+</section>
+
+<style>
+  .spatial-hero {
+    position: relative;
+    min-height: 100svh;
+    width: 100%;
+    padding-top: var(--nav-height, 76px);
+    padding-bottom: 4.5rem;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .hero-container {
+    width: 100%;
+    max-width: 900px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 1.5rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(85, 214, 255, 0.22);
+    background: rgba(13, 17, 25, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .hero-title {
+    margin-bottom: 1.5rem;
+    max-width: 15ch;
+    text-wrap: balance;
+    background: linear-gradient(180deg, #F4F5F7 30%, #A1A8B3 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-description {
+    max-width: 64ch;
+    margin-bottom: 2.25rem;
+    color: var(--text-secondary, #A1A8B3);
+    font-size: clamp(1rem, 1.35vw, 1.25rem);
+    line-height: 1.65;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .hero-cta--primary {
+    border: 1px solid rgba(85, 214, 255, 0.45);
+    background: linear-gradient(135deg, rgba(57, 123, 255, 0.92), rgba(85, 214, 255, 0.22));
+    background-color: var(--accent-blue, #397BFF);
+    color: var(--text-primary, #F4F5F7);
+    box-shadow: 0 10px 30px -10px rgba(57, 123, 255, 0.55);
+  }
+
+  .hero-cta--primary:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-cyan, #55D6FF);
+    box-shadow: 0 14px 34px -10px rgba(85, 214, 255, 0.45);
+  }
+
+  .hero-cta--secondary {
+    border: 1px solid var(--border-visible, #303D50);
+    background: rgba(18, 24, 36, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-primary, #F4F5F7);
+  }
+
+  .hero-cta--secondary:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-cyan, #55D6FF);
+    background: rgba(18, 24, 36, 0.9);
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    text-decoration: none;
+    color: var(--text-muted, #687383);
+    transition: color 0.2s ease;
+  }
+
+  .scroll-indicator:hover {
+    color: var(--text-secondary, #A1A8B3);
+  }
+
+  .scroll-indicator-text {
+    color: inherit;
+    letter-spacing: 0.16em;
+  }
+
+  .scroll-indicator-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--accent-cyan, #55D6FF);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-cta:hover {
+      transform: none;
+    }
+  }
+</style>

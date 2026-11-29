@@ -1,0 +1,141 @@
+---
+/* Global Spatial Dark Atmospheric Background + Orbital Hairline Geometry */
+---
+
+<div class="spatial-bg spatial-atmosphere" aria-hidden="true">
+  <div class="spatial-bg-grid spatial-grid"></div>
+
+  <div class="orbital-stage">
+    <img
+      id="hero-orbital-art"
+      class="orbital-art orbital-drift"
+      src="/hero-orbital.png"
+      alt=""
+      decoding="async"
+    />
+
+    <svg
+      class="orbital-rings orbital-drift"
+      viewBox="0 0 1200 1200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <radialGradient id="orbital-ring-fade" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#55D6FF" stop-opacity="0.06" />
+          <stop offset="55%" stop-color="#397BFF" stop-opacity="0.22" />
+          <stop offset="85%" stop-color="#9466FF" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#050608" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Outer architectural perspective rings -->
+      <circle cx="600" cy="600" r="520" stroke="url(#orbital-ring-fade)" stroke-width="1" />
+      <circle
+        cx="600"
+        cy="600"
+        r="410"
+        stroke="rgba(85, 214, 255, 0.14)"
+        stroke-width="1"
+        stroke-dasharray="4 10"
+      />
+      <ellipse
+        cx="600"
+        cy="600"
+        rx="540"
+        ry="210"
+        transform="rotate(-18 600 600)"
+        stroke="rgba(57, 123, 255, 0.22)"
+        stroke-width="1"
+      />
+      <ellipse
+        cx="600"
+        cy="600"
+        rx="470"
+        ry="175"
+        transform="rotate(24 600 600)"
+        stroke="rgba(148, 102, 255, 0.18)"
+        stroke-width="1"
+      />
+      <circle cx="600" cy="600" r="275" stroke="rgba(48, 61, 80, 0.35)" stroke-width="1" />
+
+      <!-- Orbital telemetry nodes -->
+      <circle cx="1010" cy="450" r="3" fill="#55D6FF" fill-opacity="0.65" />
+      <circle cx="215" cy="725" r="2.5" fill="#9466FF" fill-opacity="0.65" />
+      <circle cx="600" cy="80" r="2.5" fill="#397BFF" fill-opacity="0.6" />
+    </svg>
+  </div>
+
+  <!-- Dark center vignette mask to guarantee crisp contrast behind hero typography -->
+  <div class="spatial-center-mask"></div>
+</div>
+
+<script>
+  const orbitalArt = document.getElementById("hero-orbital-art") as HTMLImageElement | null;
+  if (orbitalArt) {
+    const hideIfBroken = () => {
+      orbitalArt.style.display = "none";
+    };
+
+    orbitalArt.addEventListener("error", hideIfBroken, { once: true });
+    if (orbitalArt.complete && orbitalArt.naturalWidth === 0) {
+      hideIfBroken();
+    }
+  }
+</script>
+
+<style>
+  .spatial-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .spatial-bg-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.7;
+  }
+
+  .orbital-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbital-art {
+    position: absolute;
+    width: min(1050px, 125vw);
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    opacity: 0.48;
+    mix-blend-mode: screen;
+    filter: saturate(1.08);
+  }
+
+  .orbital-rings {
+    position: absolute;
+    width: min(980px, 125vw);
+    height: auto;
+    max-width: none;
+    opacity: 0.85;
+  }
+
+  .spatial-center-mask {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 46% 38% at 50% 48%,
+        rgba(5, 6, 8, 0.78) 0%,
+        rgba(5, 6, 8, 0.42) 48%,
+        transparent 80%
+      ),
+      linear-gradient(to bottom, rgba(5, 6, 8, 0.35) 0%, transparent 18%, transparent 82%, rgba(5, 6, 8, 0.85) 100%);
+  }
+</style>

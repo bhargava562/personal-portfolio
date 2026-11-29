@@ -5,7 +5,8 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sync:portfolio": "node --env-file-if-exists=../../.env src/cli/sync-portfolio.ts"
   },
   "dependencies": {
     "@portfolio/shared": "workspace:*",

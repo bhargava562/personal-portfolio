@@ -1,0 +1,49 @@
+/* Atmospheric Gradients, Architectural Grid, Glass Surfaces & Ambient Drift */
+
+.spatial-atmosphere {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(45, 92, 180, 0.16), transparent 42%),
+    radial-gradient(ellipse at 15% 60%, rgba(93, 53, 170, 0.10), transparent 40%),
+    #050608;
+}
+
+.spatial-grid {
+  background-image:
+    linear-gradient(to right, rgba(48, 61, 80, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(48, 61, 80, 0.18) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
+}
+
+.glass-panel {
+  background: var(--surface-glass, rgba(18, 24, 36, 0.65));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle, #202938);
+}
+
+@keyframes orbital-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.015);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.orbital-drift {
+  animation: orbital-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbital-drift {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+}

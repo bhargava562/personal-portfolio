@@ -1,0 +1,641 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T09:14:37.532Z",
+  "profile": {
+    "id": "b0af9506-cc95-47c7-850b-f28e06c2fdae",
+    "slug": "main",
+    "fullName": "Bhargava A",
+    "activeRole": "Java Software Developer",
+    "headline": "Java Software Developer focused on reliable backend services, clean architecture, and practical software engineering",
+    "careerSummary": "Java Software Developer and B.Tech Computer Science and Business Systems student at R.M.K. Engineering College (2024–2028, CGPA 8.75/10). Experienced building structured application logic, REST APIs, and database-backed workflows with a focus on clarity, maintainability, and measurable performance.",
+    "opportunitiesSeeking": "Seeking Java software engineering, backend engineering, and software developer internship or early-career opportunities.",
+    "location": "Chennai, Tamil Nadu, India",
+    "email": "bhargavaanand2006@gmail.com",
+    "resumeUrl": "/resume",
+    "updatedAt": "2026-11-25T15:37:41.691012+00:00"
+  },
+  "socialProfiles": [
+    {
+      "id": "7581ab72-c5b1-4b9d-8a12-582e084ed267",
+      "platform": "GitHub",
+      "profileUrl": "https://github.com/bhargava562",
+      "displayOrder": 1
+    },
+    {
+      "id": "e44ccfd0-903a-40a4-b270-d05600e0b531",
+      "platform": "LinkedIn",
+      "profileUrl": "https://www.linkedin.com/in/bhargavaa1/",
+      "displayOrder": 2
+    },
+    {
+      "id": "dcf6878f-54e2-45d7-8405-87c3c3d11626",
+      "platform": "LeetCode",
+      "profileUrl": "https://leetcode.com/u/Bhargava2525/",
+      "displayOrder": 3
+    },
+    {
+      "id": "4db30c6a-3470-490c-9abb-b3e533e1d80a",
+      "platform": "HackerRank",
+      "profileUrl": "https://www.hackerrank.com/profile/Bhargava_A_056/",
+      "displayOrder": 4
+    },
+    {
+      "id": "462d1811-8f4f-479f-8ddf-9b3779abb21b",
+      "platform": "CodeForces",
+      "profileUrl": "https://codeforces.com/profile/bhargava_a5",
+      "displayOrder": 5
+    },
+    {
+      "id": "e5dfe01b-9d5c-4c39-9375-c212f9e9d7ec",
+      "platform": "AtCoder",
+      "profileUrl": "https://atcoder.jp/users/bhargavaa1",
+      "displayOrder": 6
+    },
+    {
+      "id": "bccd10b6-3d73-4ba4-afc5-ec7eab82525d",
+      "platform": "Codolio",
+      "profileUrl": "https://codolio.com/profile/bhargavA45",
+      "displayOrder": 7
+    },
+    {
+      "id": "d15f888f-c7bb-42fe-8f8f-80083ebcd3ea",
+      "platform": "SkillRack",
+      "profileUrl": "http://www.skillrack.com/profile/507200/1f79196105a35b2809b0f790e06739cb1dd343d3",
+      "displayOrder": 8
+    },
+    {
+      "id": "df670cbe-38da-4de7-9d76-71c42c0a0ebe",
+      "platform": "DevPost",
+      "profileUrl": "https://devpost.com/bhargava-anandakumar",
+      "displayOrder": 9
+    },
+    {
+      "id": "d1e442b0-e53d-4dab-a992-eb7cdbb6b1a0",
+      "platform": "Unstop",
+      "profileUrl": "https://unstop.com/u/bharga35070",
+      "displayOrder": 10
+    }
+  ],
+  "skills": [
+    {
+      "id": "b569d5e7-a4c2-40fe-9a8e-51fa0a6e622f",
+      "name": "Java",
+      "category": "language",
+      "proficiency": 84,
+      "proofText": "Earned Oracle Certified Professional: Java SE 21 Developer certification and built Java applications using Spring Boot, including EventMate AI and Friday.",
+      "displayOrder": 1
+    },
+    {
+      "id": "80317518-fe21-4c56-aa59-a3062d922259",
+      "name": "Python",
+      "category": "language",
+      "proficiency": 76,
+      "proofText": "Developed backend services with Python during a backend internship and applied it to the BlockSafe hackathon project.",
+      "displayOrder": 2
+    },
+    {
+      "id": "c0cfd789-c939-4a08-af36-c31fa78ad656",
+      "name": "JavaScript",
+      "category": "language",
+      "proficiency": 72,
+      "proofText": "Built React.js components using JavaScript during The Entrepreneurship Network internship, contributing to 28 components across 8 routes.",
+      "displayOrder": 3
+    },
+    {
+      "id": "86c4aedd-e7f9-4429-ae65-82aac5e23097",
+      "name": "TypeScript",
+      "category": "language",
+      "proficiency": 70,
+      "proofText": "Used TypeScript with React to develop the frontend of EventMate AI during the Infosys Springboard training internship.",
+      "displayOrder": 4
+    },
+    {
+      "id": "bcec7901-6f43-4b7b-ae43-1ffb7d7dec91",
+      "name": "C++",
+      "category": "language",
+      "proficiency": 55,
+      "proofText": "Applied C++ fundamentals through academic coursework in object-oriented programming and data structures.",
+      "displayOrder": 5
+    },
+    {
+      "id": "e9afa036-8c3c-423f-a48f-96ee7bb3ab6f",
+      "name": "SQL",
+      "category": "language",
+      "proficiency": 72,
+      "proofText": "Used SQL for relational database operations and PostgreSQL-backed application development across projects.",
+      "displayOrder": 6
+    },
+    {
+      "id": "420d8a93-665b-4758-a08c-91eb7e5d4fa4",
+      "name": "Spring Boot",
+      "category": "framework",
+      "proficiency": 80,
+      "proofText": "Developed Java backend applications using Spring Boot, including EventMate AI and the Friday CLI assistant.",
+      "displayOrder": 7
+    },
+    {
+      "id": "514a5555-5410-4585-9a94-0095a6bd14f8",
+      "name": "FastAPI",
+      "category": "framework",
+      "proficiency": 78,
+      "proofText": "Developed authentication, user-management and REST API services using FastAPI during backend internship work.",
+      "displayOrder": 8
+    },
+    {
+      "id": "325cd576-9394-4c62-8ffd-0370b1ff1bf1",
+      "name": "React.js",
+      "category": "framework",
+      "proficiency": 75,
+      "proofText": "Built 28 JSX components across 8 routes during The Entrepreneurship Network internship and developed the EventMate AI frontend.",
+      "displayOrder": 9
+    },
+    {
+      "id": "de5d358b-43e7-4616-a331-8ecec1083334",
+      "name": "Tailwind CSS",
+      "category": "framework",
+      "proficiency": 70,
+      "proofText": "Implemented responsive UI styling for the TEN Tech Competition Engine during internship work and used Tailwind CSS in EventMate AI.",
+      "displayOrder": 10
+    },
+    {
+      "id": "514c551f-a701-4da5-866c-81d1b99131f6",
+      "name": "Spring Security",
+      "category": "framework",
+      "proficiency": 70,
+      "proofText": "Configured Spring Security 6 to implement stateless authentication and role-based access control in EventMate AI.",
+      "displayOrder": 11
+    },
+    {
+      "id": "f3007bca-081b-429f-9d8d-50a85de5fbd4",
+      "name": "Spring AI",
+      "category": "framework",
+      "proficiency": 60,
+      "proofText": "Integrated Spring AI to support AI-assisted event description generation in EventMate AI.",
+      "displayOrder": 12
+    },
+    {
+      "id": "f8b430c8-33b0-402d-8a3b-75f236124a66",
+      "name": "PostgreSQL",
+      "category": "database",
+      "proficiency": 76,
+      "proofText": "Used PostgreSQL for relational data persistence, database queries, connection pooling and application data management.",
+      "displayOrder": 13
+    },
+    {
+      "id": "53468ef2-a73d-461e-bb2e-dfc2ff206654",
+      "name": "Supabase",
+      "category": "tool",
+      "proficiency": 70,
+      "proofText": "Used Supabase PostgreSQL connectivity and its Shared Pooler for backend database access.",
+      "displayOrder": 14
+    },
+    {
+      "id": "52cb4fe2-74ba-41e9-b90b-d0c2c27a709c",
+      "name": "Docker",
+      "category": "tool",
+      "proficiency": 65,
+      "proofText": "Used Docker to package application components for deployment, including EventMate AI and BlockSafe.",
+      "displayOrder": 15
+    },
+    {
+      "id": "00294db5-fab0-4bcd-b259-1814013455f8",
+      "name": "Git",
+      "category": "tool",
+      "proficiency": 80,
+      "proofText": "Used Git for version control, collaborative development and resolving merge conflicts across parallel branches.",
+      "displayOrder": 16
+    },
+    {
+      "id": "649acb23-795d-4c0f-8347-30c25757b95e",
+      "name": "GitHub",
+      "category": "tool",
+      "proficiency": 80,
+      "proofText": "Maintained and collaborated on software projects using GitHub repositories and source-control workflows.",
+      "displayOrder": 17
+    },
+    {
+      "id": "c71c4ffb-61af-4c4e-b682-d71c1e39640d",
+      "name": "Postman",
+      "category": "tool",
+      "proficiency": 65,
+      "proofText": "Used Postman to test and validate backend REST API endpoints during application development.",
+      "displayOrder": 18
+    },
+    {
+      "id": "945d2d78-6652-42a6-a7fb-0c62a1d192e0",
+      "name": "REST API Development",
+      "category": "concept_pattern",
+      "proficiency": 78,
+      "proofText": "Developed backend endpoints for authentication, user management, event workflows and external API integrations.",
+      "displayOrder": 19
+    },
+    {
+      "id": "b6495177-acc4-4bf3-a215-41d03e8a6c76",
+      "name": "JWT Authentication",
+      "category": "concept_pattern",
+      "proficiency": 76,
+      "proofText": "Implemented stateless JWT authentication using Spring Security 6 and backend authentication workflows.",
+      "displayOrder": 20
+    },
+    {
+      "id": "7f36217e-a1df-48ef-9045-670bf0cec853",
+      "name": "Role-Based Access Control (RBAC)",
+      "category": "concept_pattern",
+      "proficiency": 75,
+      "proofText": "Implemented role-based authorisation to restrict application functionality according to user permissions.",
+      "displayOrder": 21
+    },
+    {
+      "id": "3ede937e-f07d-4bcb-92ce-ee3362e81f02",
+      "name": "Object-Oriented Programming",
+      "category": "concept_pattern",
+      "proficiency": 78,
+      "proofText": "Applied object-oriented programming principles through Java application development and Java SE 21 certification preparation.",
+      "displayOrder": 22
+    },
+    {
+      "id": "01673b17-2a18-4d02-994d-4fc7c4f9c1dd",
+      "name": "Data Structures & Algorithms",
+      "category": "concept_pattern",
+      "proficiency": 72,
+      "proofText": "Solved more than 200 LeetCode problems while practising data structures, algorithm design and problem-solving patterns.",
+      "displayOrder": 23
+    },
+    {
+      "id": "be9dca9f-bd9c-480a-bc58-692d86eba790",
+      "name": "Database Design",
+      "category": "concept_pattern",
+      "proficiency": 68,
+      "proofText": "Designed and worked with PostgreSQL relational schemas supporting application data and booking workflows.",
+      "displayOrder": 24
+    },
+    {
+      "id": "e7b3c204-f507-47b2-8232-03f64796e503",
+      "name": "Connection Pooling",
+      "category": "concept_pattern",
+      "proficiency": 70,
+      "proofText": "Migrated backend database connectivity to Supabase Shared Pooler using asyncpg, contributing to an approximately 34% reduction in warm cloud response time.",
+      "displayOrder": 25
+    },
+    {
+      "id": "ae574028-cedf-4e31-b10d-04e03fbcfa66",
+      "name": "TTL Caching",
+      "category": "concept_pattern",
+      "proficiency": 60,
+      "proofText": "Implemented time-to-live caching to reduce repeated backend operations and improve response latency.",
+      "displayOrder": 26
+    },
+    {
+      "id": "c44ca766-21f9-4855-89a1-b4816be238cf",
+      "name": "API Rate Limiting",
+      "category": "concept_pattern",
+      "proficiency": 65,
+      "proofText": "Implemented API request rate limiting using SlowAPI in a FastAPI backend.",
+      "displayOrder": 27
+    },
+    {
+      "id": "ec59aaaf-2ee4-407c-b108-cf5107b056e1",
+      "name": "Optimistic Locking",
+      "category": "concept_pattern",
+      "proficiency": 68,
+      "proofText": "Implemented JPA @Version optimistic locking with retry handling to prevent double-booking during simultaneous seat reservations in EventMate AI.",
+      "displayOrder": 28
+    },
+    {
+      "id": "2ab1d27a-65cb-4ff8-9710-eb676ed4335f",
+      "name": "ChatGPT",
+      "category": "ai_tool",
+      "proficiency": 85,
+      "proofText": "Used ChatGPT for technical learning, problem-solving, research synthesis, writing refinement and iterative project planning.",
+      "displayOrder": 29
+    },
+    {
+      "id": "47722cd1-14df-481c-904e-591ec57c7276",
+      "name": "Google Gemini",
+      "category": "ai_tool",
+      "proficiency": 80,
+      "proofText": "Used Gemini for research, document analysis, technical exploration and evaluating AI workflow architectures.",
+      "displayOrder": 30
+    },
+    {
+      "id": "74f2130c-d49c-4971-b2e8-8f1c205c62bd",
+      "name": "Claude",
+      "category": "ai_tool",
+      "proficiency": 75,
+      "proofText": "Used Claude for technical reasoning, code-related discussions, research synthesis and structured problem analysis.",
+      "displayOrder": 31
+    },
+    {
+      "id": "85f99c3b-f563-452b-adb9-21daf2d5bebd",
+      "name": "Google Antigravity",
+      "category": "ai_tool",
+      "proficiency": 65,
+      "proofText": "Explored agent-assisted software development and structured coding workflows using Google Antigravity.",
+      "displayOrder": 32
+    },
+    {
+      "id": "f8d74e82-cadf-4129-8bf1-772b4326794d",
+      "name": "OpenAI Codex",
+      "category": "ai_tool",
+      "proficiency": 60,
+      "proofText": "Explored AI coding-agent workflows for repository-level development and software engineering tasks.",
+      "displayOrder": 33
+    },
+    {
+      "id": "f031ce27-4890-42d1-b0a2-b02017d5c4eb",
+      "name": "Visual Studio Code",
+      "category": "developer_tool",
+      "proficiency": 85,
+      "proofText": "Used Visual Studio Code as a development environment for programming, project development and AI-assisted workflows.",
+      "displayOrder": 34
+    },
+    {
+      "id": "f2d1b86d-e1d4-47ae-8559-910b9b6509a7",
+      "name": "GitHub Copilot",
+      "category": "ai_tool",
+      "proficiency": 50,
+      "proofText": "Explored AI-powered code completion and development assistance through GitHub Copilot.",
+      "displayOrder": 35
+    },
+    {
+      "id": "82c480da-6a41-4cb1-ac7a-d0aa25f97e97",
+      "name": "Prompt Engineering",
+      "category": "ai_concept",
+      "proficiency": 78,
+      "proofText": "Iteratively designed and refined prompts to obtain structured, context-aware responses for technical research, learning and development tasks.",
+      "displayOrder": 36
+    },
+    {
+      "id": "7986e0cb-b172-456e-b12a-47c6106c2079",
+      "name": "Context Engineering",
+      "category": "ai_concept",
+      "proficiency": 72,
+      "proofText": "Designed reusable context instructions, AGENTS.md guidance, skill files and compact context references to improve consistency across AI sessions.",
+      "displayOrder": 37
+    },
+    {
+      "id": "3fb3781b-ab58-4a22-80aa-e82a9176d3ab",
+      "name": "Multi-Model Workflows",
+      "category": "ai_concept",
+      "proficiency": 75,
+      "proofText": "Used ChatGPT, Gemini and Claude for different stages of research, analysis, validation and synthesis rather than relying on a single model.",
+      "displayOrder": 38
+    },
+    {
+      "id": "2e881099-688b-4dbe-b634-7dcc4a5556ff",
+      "name": "AI-Assisted Software Development",
+      "category": "ai_concept",
+      "proficiency": 72,
+      "proofText": "Incorporated AI coding assistants into software development while reviewing generated output and retaining responsibility for technical decisions.",
+      "displayOrder": 39
+    },
+    {
+      "id": "b44ef8d2-f5cf-4d6e-9239-19bf303e9ebe",
+      "name": "AI Research & Output Evaluation",
+      "category": "ai_concept",
+      "proficiency": 78,
+      "proofText": "Compared AI-generated recommendations, challenged assumptions and sought supporting evidence before accepting technical decisions.",
+      "displayOrder": 40
+    },
+    {
+      "id": "6128dbae-6d1f-4516-8df8-eda53e497f3d",
+      "name": "Agentic Workflow Design",
+      "category": "ai_concept",
+      "proficiency": 58,
+      "proofText": "Explored reusable agent skills, tool access, workflow orchestration and human approval boundaries for multi-step AI tasks.",
+      "displayOrder": 41
+    },
+    {
+      "id": "6be1dd3f-195c-4341-b2c8-8f28e23a5b5c",
+      "name": "Model Context Protocol (MCP)",
+      "category": "ai_concept",
+      "proficiency": 55,
+      "proofText": "Studied MCP architecture and explored connecting AI clients with external tools through reusable server configurations.",
+      "displayOrder": 42
+    },
+    {
+      "id": "eb1cf1ec-c385-402e-99aa-e164bd7593a7",
+      "name": "Retrieval-Augmented Generation (RAG)",
+      "category": "ai_concept",
+      "proficiency": 35,
+      "proofText": "Studied document chunking, embeddings and retrieval concepts as foundations for building grounded AI applications.",
+      "displayOrder": 43
+    },
+    {
+      "id": "64c63583-f0b0-43e3-b3da-38aa4d11244a",
+      "name": "Large Language Model Fundamentals",
+      "category": "ai_concept",
+      "proficiency": 40,
+      "proofText": "Studied LLM behaviour, tokens, context windows, inference and model limitations as foundations for AI engineering.",
+      "displayOrder": 44
+    }
+  ],
+  "workExperience": [
+    {
+      "id": "d81bd555-e722-4c34-8f26-fa8bbfdf540f",
+      "roleTitle": "Back End Developer Intern",
+      "organization": "Linkific",
+      "employmentType": "Internship",
+      "location": "Remote",
+      "startDate": "2026-04-01",
+      "endDate": "2026-08-31",
+      "highlights": [
+        "Secured 5+ FastAPI auth and user REST APIs via JWT, RBAC, bcrypt, and Google OAuth 2.0, blocking unauthorised access.",
+        "Diagnosed cloud HTTP bottlenecks and cut warm latency ~34% (181 to 120 ms; 179 ms logins) via pooled PostgreSQL connections and TTL caching.",
+        "Built a fault-tolerant Python queue pipeline over PostgreSQL with SlowAPI rate limiting and request logging, preventing traffic spikes."
+      ],
+      "displayOrder": 1
+    },
+    {
+      "id": "37151b9d-1fa1-4c8e-93a9-d0ee478d25da",
+      "roleTitle": "Front-End Developer Intern",
+      "organization": "TEN: Brain Research",
+      "employmentType": "Internship",
+      "location": "Remote",
+      "startDate": "2025-06-01",
+      "endDate": "2025-07-31",
+      "highlights": [
+        "Troubleshot UI crashes, memory leaks, and re-renders across 28 React.js components (8 routes) via Error Boundaries, useCallback, and useEffect (1.62s LCP).",
+        "Delivered clean production builds (13.39s, HTTP 200) by testing UI layouts in Google Chrome and resolving Git conflicts across team PRs."
+      ],
+      "displayOrder": 2
+    }
+  ],
+  "volunteering": [
+    {
+      "id": "6810efc9-8dfd-4165-afc0-1c381c6d363e",
+      "roleTitle": "Lead Organizer",
+      "organization": "Google Developer Group - R.M.K. Engineering College",
+      "startDate": "2026-10-01",
+      "endDate": null,
+      "highlights": [
+        "Guiding campus developer initiatives and chapter operations as GDGoC Lead Organizer."
+      ],
+      "displayOrder": 1
+    },
+    {
+      "id": "8efa6164-4e8a-4813-a279-924d5a797e6e",
+      "roleTitle": "Technical Team Member",
+      "organization": "Google Developer Group - R.M.K. Engineering College",
+      "startDate": "2025-12-01",
+      "endDate": "2026-10-31",
+      "highlights": [
+        "Provided technical support and event tooling contributions across campus developer sessions."
+      ],
+      "displayOrder": 2
+    },
+    {
+      "id": "869d0fc2-ad8b-41e8-9f48-d72d02719baf",
+      "roleTitle": "CSBS Student Association Member",
+      "organization": "R.M.K Engineering College",
+      "startDate": "2025-08-01",
+      "endDate": "2025-12-31",
+      "highlights": [
+        "Participated in student association activities at R.M.K Engineering College."
+      ],
+      "displayOrder": 3
+    }
+  ],
+  "projects": [
+    {
+      "id": "484413eb-c32b-4221-abc9-c7e39161c215",
+      "slug": "orbit",
+      "title": "Orbit - Developer Integration & Credential Failover Platform",
+      "problemStatement": "External APIs outside AI and payments (such as maps, email, weather, and OCR) lack generalized request-time health tracking and automatic failover across multiple credentials when rate limits, timeouts, or quota failures occur.",
+      "solutionSummary": "Designed a developer integration platform built around React, Spring Boot, and Supabase with an Access Router, Service Catalog, Integration Profile, Credential Vault, and live Credential Health States (LIVE -> THROTTLED -> RESTING -> REVOKED), scoped with Phase 1 auth and integration CRUD.",
+      "impactSummary": "Validated problem demand across four external API categories (maps, email, weather, OCR) via primary-source tool comparison and production failure evidence, establishing a scoped MVP foundation on orbit-platform.",
+      "lessonsLearned": "Prioritized problem validation before architecture, explicitly bounded scope away from payments and auto-discovery, and documented architectural decisions via ADRs rather than jumping straight into code.",
+      "techStack": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "Supabase",
+        "PostgreSQL"
+      ],
+      "liveUrl": null,
+      "githubUrl": "https://github.com/bhargava562/orbit-platform",
+      "videoUrl": null,
+      "displayOrder": 1
+    },
+    {
+      "id": "d2ffa7c7-018e-4ccd-b124-e21f896fe325",
+      "slug": "blocksafe",
+      "title": "BlockSafe - Cognitive Firewall & Honeypot",
+      "problemStatement": "Keyword and link filters miss manipulative narrative framing used in social engineering and scam messages.",
+      "solutionSummary": "Built a containerized Python and FastAPI backend with a LangGraph multi-agent pipeline (Classifier, Router, and Honeypot agents) on Groq with Supabase persistence.",
+      "impactSummary": "Detected narrative scams under 2 seconds and won 2nd place (Rs 15,000) at SVCE Yet Another Hackathon 2026.",
+      "lessonsLearned": "Designed LangGraph state transitions, async Python workflows, and model failover handling while distinguishing hackathon execution from real-world market validation.",
+      "techStack": [
+        "Python",
+        "FastAPI",
+        "LangGraph",
+        "Groq",
+        "Supabase",
+        "Docker"
+      ],
+      "liveUrl": null,
+      "githubUrl": "https://github.com/bhargava562/BlockSafe",
+      "videoUrl": null,
+      "displayOrder": 2
+    }
+  ],
+  "achievements": [
+    {
+      "id": "1be887e0-9a80-47db-8733-3a6fff86d962",
+      "title": "Yet Another Hackathon 26",
+      "organizer": "Sri Venkateswara College of Engineering",
+      "summary": "2nd Runner up - Rs 15000 at Yet Another Hackathon 26 hosted by Sri Venkateswara College of Engineering.",
+      "achievedDate": "2026-02-21",
+      "proofUrl": null,
+      "displayOrder": 1
+    },
+    {
+      "id": "00a0a4cd-aea3-4b38-a177-7d8dfacd3654",
+      "title": "HackerRank Orchestrate 2026",
+      "organizer": "HackerRank",
+      "summary": "Achieved Rank 452 / 12,885 (Top 3.5%) in HackerRank Orchestrate 2026.",
+      "achievedDate": null,
+      "proofUrl": null,
+      "displayOrder": 2
+    },
+    {
+      "id": "15cc4a82-c6c3-4664-b579-b960a2a19d74",
+      "title": "TCS CodeVita Season 13",
+      "organizer": "Tata Consultancy Services (TCS)",
+      "summary": "Achieved Global Rank 16,875 in TCS CodeVita Season 13.",
+      "achievedDate": null,
+      "proofUrl": null,
+      "displayOrder": 3
+    },
+    {
+      "id": "2426a7ae-f3f2-478c-9171-27fe728169fc",
+      "title": "HackNexa26",
+      "organizer": "GDGOC RMK Engineering College",
+      "summary": "Top 10 Finalist at HackNexa26 organized by GDGOC RMK Engineering College (TN-Epic).",
+      "achievedDate": "2026-01-08",
+      "proofUrl": null,
+      "displayOrder": 4
+    },
+    {
+      "id": "bc503b7e-0299-46cb-944f-a679e0f91263",
+      "title": "IOB - CyberNova Hackathon (PSB Hackathon Series)",
+      "organizer": "Indian Overseas Bank",
+      "summary": "Top 11 Finalist at IOB - CyberNova Hackathon (PSB Hackathon Series) by Indian Overseas Bank.",
+      "achievedDate": "2026-08-20",
+      "proofUrl": null,
+      "displayOrder": 5
+    },
+    {
+      "id": "b7c36ca6-5fc4-4edf-bb83-3efb20964e6b",
+      "title": "UWA Hack for Impact 2026",
+      "organizer": "University of western Australia",
+      "summary": "Top 15 Finalist at UWA Hack for Impact 2026.",
+      "achievedDate": "2026-04-13",
+      "proofUrl": null,
+      "displayOrder": 6
+    },
+    {
+      "id": "17136b77-b655-4ff1-9bf1-1e7157efd9ad",
+      "title": "WitchHunt",
+      "organizer": "HopeWorks Foundation (NGO)",
+      "summary": "Top 40 Finalist in WitchHunt organized by HopeWorks Foundation (NGO).",
+      "achievedDate": "2026-06-14",
+      "proofUrl": null,
+      "displayOrder": 7
+    },
+    {
+      "id": "2737bdf3-4cc6-499f-99d4-3bad15fa83e7",
+      "title": "EDII-TN - Nimirndhu Nil Hackathon Ideation Camp",
+      "organizer": "Entrepreneurship Development and Innovation Institute Tamil Nadu (EDII-TN) - Govt of Tamil Nadu",
+      "summary": "Shortlisted and Participated in District Round at EDII-TN - Nimirndhu Nil Hackathon Ideation Camp.",
+      "achievedDate": "2026-06-20",
+      "proofUrl": null,
+      "displayOrder": 8
+    }
+  ],
+  "publications": [
+    {
+      "id": "bd830f3c-3afb-4375-8b0c-1f2a24f14e85",
+      "title": "Localized Optical Visibility Restoration System (LOVRS) for Real-Time Fog Mitigation using Thermoelectric Cooling and Acoustic Agglomeration",
+      "publisher": "IEEE",
+      "venue": "2026 IEEE International Conference on Adaptive Intelligence, Modeling and Simulation (ICAIMS)",
+      "conferenceDates": "28-30 July 2026",
+      "conferenceLocation": "Kota Kinabalu, Malaysia",
+      "publishedDate": "2026-11-12",
+      "doi": "10.1109/ICAIMS70921.2026.11766931",
+      "ieeeDocumentId": "11766931",
+      "publicationUrl": "https://ieeexplore.ieee.org/document/11766931",
+      "authors": [
+        "Bhargava A",
+        "Bhaargav K C",
+        "Chilaka Deekshitha",
+        "Chidambarathanu K",
+        "Umaeswari P"
+      ],
+      "authorOrder": 1,
+      "isFirstAuthor": true,
+      "abstract": "Fog and smog make roads more prone to accidents, particularly on highways, bridges, and tunnels. Currently available fog mitigation and atmospheric water generation systems are often inefficient due to high energy consumption, bulky infrastructure, and slow response times. This paper presents the Localized Optical Visibility Restoration System (LOVRS), integrated with an Acoustic Fog Agglomeration Module (AFAM), to actively clear fog within a driver's optical path in real time. The modular system is controlled by an Arduino microcontroller and combines thermoelectric cooling modules for moisture condensation with visibility feedback from a laser-photodiode module. The proposed architecture is light, modular and scalable and can be adopted in critical transportation zones. Experimental testing shows superior visibility and energy savings, along with effective fog mitigation, over traditional methods.",
+      "displayOrder": 1
+    }
+  ]
+}

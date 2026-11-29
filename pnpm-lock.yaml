@@ -186,6 +186,12 @@ importers:
 
   apps/api:
     dependencies:
+      '@portfolio/data-access':
+        specifier: workspace:*
+        version: link:../../packages/data-access
+      '@portfolio/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       hono:
         specifier: ^4.13.20
         version: 4.13.20
