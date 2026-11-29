@@ -1,37 +1,54 @@
-/* Design System Tokens — Spatial Dark Architecture */
+/* Design System Tokens — Abyssal Obsidian Spatial Architecture */
 
 :root {
-  /* Backgrounds */
-  --bg-primary: #050608;
-  --bg-secondary: #090D14;
-  --bg-tertiary: #0D1119;
+  /* Core Backgrounds */
+  --bg-void: #03050a;
+  --bg-abyss: #060d1f;
 
   /* Surfaces */
-  --surface: #0D1119;
-  --surface-elevated: #121824;
-  --surface-glass: rgba(18, 24, 36, 0.65);
-
-  /* Borders */
-  --border-subtle: #202938;
-  --border-visible: #303D50;
-
-  /* Text */
-  --text-primary: #F4F5F7;
-  --text-secondary: #A1A8B3;
-  --text-muted: #687383;
+  --surface-1: rgba(12, 18, 32, 0.72);
+  --surface-2: rgba(18, 26, 46, 0.84);
+  --surface-glass: rgba(12, 18, 32, 0.68);
 
   /* Accents */
-  --accent-blue: #397BFF;
-  --accent-cyan: #55D6FF;
-  --accent-violet: #9466FF;
-  --accent-green: #51D6A1;
+  --accent-cyan: #38bdf8;
+  --accent-electric: #3b82f6;
+  --accent-violet: #818cf8;
+  --accent-amber: #f59e0b;
+  --accent-emerald: #10b981;
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Borders & Glows */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-cyan: rgba(56, 189, 248, 0.32);
+  --border-amber: rgba(245, 158, 11, 0.35);
+  --glow-cyan: 0 0 28px rgba(56, 189, 248, 0.22);
+  --glow-amber: 0 0 24px rgba(245, 158, 11, 0.2);
+
+  /* Layout & Radii */
+  --container-max: 1240px;
+  --gutter: clamp(1rem, 2.5vw, 2rem);
+  --section-gap: clamp(5rem, 10vw, 8.5rem);
+  --radius-card: 18px;
+  --radius-pill: 999px;
+  --nav-height: 76px;
 
   /* Typography */
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Exo 2", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Layout */
-  --container-max: 1320px;
-  --nav-height: 76px;
+  /* Compatibility Aliases */
+  --bg-primary: var(--bg-void);
+  --bg-secondary: var(--bg-abyss);
+  --bg-tertiary: #0c1220;
+  --surface: var(--surface-1);
+  --surface-elevated: var(--surface-2);
+  --border-visible: rgba(148, 163, 184, 0.28);
+  --accent-blue: var(--accent-electric);
+  --accent-green: var(--accent-emerald);
 }

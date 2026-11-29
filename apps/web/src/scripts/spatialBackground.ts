@@ -1,0 +1,420 @@
+const DESKTOP_BREAKPOINT = 1024;
+const DESKTOP_PARTICLE_COUNT = 52;
+const MOBILE_PARTICLE_COUNT = 22;
+const MAX_DPR = 1.5;
+
+const LINK_DIST_DESKTOP = 140;
+const LINK_DIST_MOBILE = 105;
+const CURSOR_RADIUS = 140;
+const MAX_PULSES = 5;
+
+interface Particle {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  alpha: number;
+}
+
+interface DataPulse {
+  fromIdx: number;
+  toIdx: number;
+  progress: number;
+  speed: number;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function createParticle(width: number, height: number): Particle {
+  const z = 0.2 + Math.random() * 0.8;
+  const angle = Math.random() * Math.PI * 2;
+  const speed = (0.12 + Math.random() * 0.26) * (0.45 + z * 0.85);
+  return {
+    x: Math.random() * width,
+    y: Math.random() * height,
+    z,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    radius: 0.9 + z * 1.7,
+    alpha: 0.2 + z * 0.55,
+  };
+}
+
+function isIntroDismissed(): boolean {
+  if (document.documentElement.classList.contains("intro-seen")) {
+    return true;
+  }
+  const introEl = document.getElementById("iceberg-intro");
+  if (!introEl) {
+    return true;
+  }
+  return introEl.classList.contains("is-dismissed");
+}
+
+function computeScrollDepth(): number {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  if (maxScroll <= 0) {
+    return 0;
+  }
+  return clamp(window.scrollY / maxScroll, 0, 1);
+}
+
+/**
+ * Initializes the Layer 2 3D-parallax particle constellation (`#spatial-particles`)
+ * and Layer 4 `--scroll-depth` CSS variable on `document.documentElement`.
+ */
+export function initSpatialBackground(): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  let cleanedUp = false;
+  let animRafId: number | null = null;
+  let scrollRafId: number | null = null;
+  let resizeRafId: number | null = null;
+  let introObserver: MutationObserver | null = null;
+
+  // Layer 4: --scroll-depth
+  const writeScrollDepth = (): void => {
+    scrollRafId = null;
+    if (cleanedUp) return;
+    const depth = computeScrollDepth();
+    document.documentElement.style.setProperty("--scroll-depth", depth.toFixed(4));
+  };
+
+  const onScroll = (): void => {
+    if (cleanedUp || scrollRafId !== null) return;
+    scrollRafId = window.requestAnimationFrame(writeScrollDepth);
+  };
+
+  writeScrollDepth();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Layer 2: Canvas particle constellation
+  const canvas = document.getElementById("spatial-particles") as HTMLCanvasElement | null;
+  const ctx = canvas ? canvas.getContext("2d") : null;
+
+  if (!canvas || !ctx) {
+    return () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      if (scrollRafId !== null) {
+        window.cancelAnimationFrame(scrollRafId);
+        scrollRafId = null;
+      }
+      window.removeEventListener("scroll", onScroll);
+    };
+  }
+
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const pointerFineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  let vpWidth = Math.max(1, window.innerWidth);
+  let vpHeight = Math.max(1, window.innerHeight);
+  let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+  const getTargetCount = (width: number): number =>
+    width >= DESKTOP_BREAKPOINT ? DESKTOP_PARTICLE_COUNT : MOBILE_PARTICLE_COUNT;
+
+  const getLinkDist = (width: number): number =>
+    width >= DESKTOP_BREAKPOINT ? LINK_DIST_DESKTOP : LINK_DIST_MOBILE;
+
+  let particles: Particle[] = [];
+  let pulses: DataPulse[] = [];
+
+  const syncParticlePool = (): void => {
+    const target = getTargetCount(vpWidth);
+    if (particles.length < target) {
+      while (particles.length < target) {
+        particles.push(createParticle(vpWidth, vpHeight));
+      }
+    } else if (particles.length > target) {
+      particles.length = target;
+      pulses = pulses.filter((p) => p.fromIdx < target && p.toIdx < target);
+    }
+  };
+
+  const resizeCanvas = (): void => {
+    vpWidth = Math.max(1, window.innerWidth);
+    vpHeight = Math.max(1, window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+    canvas.width = Math.floor(vpWidth * dpr);
+    canvas.height = Math.floor(vpHeight * dpr);
+    canvas.style.width = `${vpWidth}px`;
+    canvas.style.height = `${vpHeight}px`;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    syncParticlePool();
+  };
+
+  resizeCanvas();
+
+  let pointerActive = false;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  const onPointerMove = (event: PointerEvent): void => {
+    if (!pointerFineQuery.matches) return;
+    if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") {
+      return;
+    }
+    pointerActive = true;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+  };
+
+  const onPointerLeave = (): void => {
+    pointerActive = false;
+  };
+
+  const drawFrame = (animate: boolean): void => {
+    ctx.clearRect(0, 0, vpWidth, vpHeight);
+
+    const linkDist = getLinkDist(vpWidth);
+    const linkDistSq = linkDist * linkDist;
+    const cursorDistSq = CURSOR_RADIUS * CURSOR_RADIUS;
+    const allowCursor = animate && pointerActive && pointerFineQuery.matches;
+
+    if (animate) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        if (allowCursor) {
+          const dx = pointerX - p.x;
+          const dy = pointerY - p.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 1 && distSq < cursorDistSq) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / CURSOR_RADIUS;
+            // Gentle orbital drift + subtle attraction
+            const tx = -dy / dist;
+            const ty = dx / dist;
+            p.x += (tx * 0.35 + (dx / dist) * 0.12) * falloff * p.z;
+            p.y += (ty * 0.35 + (dy / dist) * 0.12) * falloff * p.z;
+          }
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -12) p.x = vpWidth + 12;
+        else if (p.x > vpWidth + 12) p.x = -12;
+
+        if (p.y < -12) p.y = vpHeight + 12;
+        else if (p.y > vpHeight + 12) p.y = -12;
+      }
+    }
+
+    // Draw hairline cyan tethers between nearby nodes
+    ctx.lineWidth = 1;
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < particles.length; j++) {
+        const b = particles[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < linkDistSq) {
+          const dist = Math.sqrt(distSq);
+          const depthFactor = (a.z + b.z) * 0.5;
+          const alpha = (1 - dist / linkDist) * 0.16 * depthFactor;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+
+          if (animate && pulses.length < MAX_PULSES && Math.random() < 0.0025) {
+            pulses.push({
+              fromIdx: i,
+              toIdx: j,
+              progress: 0,
+              speed: 0.015 + Math.random() * 0.018,
+            });
+          }
+        }
+      }
+    }
+
+    // Cursor magnetism lines
+    if (allowCursor) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = pointerX - p.x;
+        const dy = pointerY - p.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < cursorDistSq) {
+          const dist = Math.sqrt(distSq);
+          const alpha = (1 - dist / CURSOR_RADIUS) * 0.18;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(pointerX, pointerY);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Update & render subtle glowing data pulses along edges
+    if (animate && pulses.length > 0) {
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const pulse = pulses[i];
+        pulse.progress += pulse.speed;
+        const a = particles[pulse.fromIdx];
+        const b = particles[pulse.toIdx];
+
+        if (!a || !b || pulse.progress >= 1) {
+          pulses.splice(i, 1);
+          continue;
+        }
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        if (dx * dx + dy * dy > linkDistSq * 1.25) {
+          pulses.splice(i, 1);
+          continue;
+        }
+
+        const px = a.x + dx * pulse.progress;
+        const py = a.y + dy * pulse.progress;
+        const glowAlpha = Math.sin(pulse.progress * Math.PI) * 0.85;
+
+        ctx.fillStyle = `rgba(186, 230, 253, ${glowAlpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Draw particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  const stopLoop = (): void => {
+    if (animRafId !== null) {
+      window.cancelAnimationFrame(animRafId);
+      animRafId = null;
+    }
+  };
+
+  const canAnimate = (): boolean =>
+    !cleanedUp &&
+    !document.hidden &&
+    !reducedMotionQuery.matches &&
+    isIntroDismissed();
+
+  const tick = (): void => {
+    animRafId = null;
+    if (!canAnimate()) {
+      return;
+    }
+    drawFrame(true);
+    animRafId = window.requestAnimationFrame(tick);
+  };
+
+  const startOrSyncLoop = (): void => {
+    if (cleanedUp) return;
+    if (reducedMotionQuery.matches) {
+      stopLoop();
+      drawFrame(false);
+      return;
+    }
+    if (!canAnimate()) {
+      stopLoop();
+      return;
+    }
+    if (animRafId === null) {
+      animRafId = window.requestAnimationFrame(tick);
+    }
+  };
+
+  const onVisibilityChange = (): void => {
+    startOrSyncLoop();
+  };
+
+  const onMotionChange = (): void => {
+    startOrSyncLoop();
+  };
+
+  const onResize = (): void => {
+    if (cleanedUp || resizeRafId !== null) return;
+    resizeRafId = window.requestAnimationFrame(() => {
+      resizeRafId = null;
+      if (cleanedUp) return;
+      resizeCanvas();
+      writeScrollDepth();
+      if (reducedMotionQuery.matches) {
+        drawFrame(false);
+      }
+    });
+  };
+
+  // Observe #iceberg-intro until dismissed so we don't burn rAF behind the intro
+  if (!isIntroDismissed()) {
+    const introEl = document.getElementById("iceberg-intro");
+    if (introEl && typeof MutationObserver !== "undefined") {
+      introObserver = new MutationObserver(() => {
+        if (isIntroDismissed()) {
+          introObserver?.disconnect();
+          introObserver = null;
+          startOrSyncLoop();
+        }
+      });
+      introObserver.observe(introEl, { attributes: true, attributeFilter: ["class"] });
+    }
+  }
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerleave", onPointerLeave);
+  window.addEventListener("blur", onPointerLeave);
+  reducedMotionQuery.addEventListener("change", onMotionChange);
+
+  // Initial render / start
+  if (reducedMotionQuery.matches) {
+    drawFrame(false);
+  } else {
+    startOrSyncLoop();
+  }
+
+  return () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+
+    stopLoop();
+    if (scrollRafId !== null) {
+      window.cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+    }
+    if (resizeRafId !== null) {
+      window.cancelAnimationFrame(resizeRafId);
+      resizeRafId = null;
+    }
+
+    if (introObserver) {
+      introObserver.disconnect();
+      introObserver = null;
+    }
+
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerleave", onPointerLeave);
+    window.removeEventListener("blur", onPointerLeave);
+    reducedMotionQuery.removeEventListener("change", onMotionChange);
+  };
+}

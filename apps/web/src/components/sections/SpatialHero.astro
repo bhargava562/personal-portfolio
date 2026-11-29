@@ -2,100 +2,325 @@
 import portfolioData from "../../data/portfolio.json";
 
 const { profile } = portfolioData;
-const resumeHref = profile.resumeUrl || "/resume";
+
+const orbitIcons = [
+  { src: "/icons/orbit-java.png", label: "Java", theme: "warm" },
+  { src: "/icons/orbit-laptop.png", label: "Systems", theme: "cyan" },
+  { src: "/icons/orbit-gemini.png", label: "Gemini", theme: "cyan" },
+  { src: "/icons/orbit-claude.png", label: "Claude", theme: "warm" },
+  { src: "/icons/orbit-react.png", label: "React", theme: "cyan" },
+];
 ---
 
-<section id="top" class="spatial-hero" aria-labelledby="hero-heading">
-  <div class="hero-container">
-    <p class="eyebrow hero-eyebrow">
-      {profile.fullName} &middot; JAVA &middot; BACKEND &middot; AI SYSTEMS
-    </p>
+<section id="profile" class="spatial-hero" aria-labelledby="hero-heading">
+  <div class="hero-watermark" aria-hidden="true">BHARGAVA</div>
 
-    <h1 id="hero-heading" class="hero-title">
-      Engineering beyond boundaries.
-    </h1>
+  <div class="container hero-grid">
+    <!-- Left 7 Columns: High-Hook Identity & Compact Above-the-Fold CTAs -->
+    <div class="hero-content">
+      <div class="status-pill" aria-label="Availability status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="meta-label status-text">OPEN TO OPPORTUNITIES</span>
+      </div>
 
-    <p class="hero-description">
-      {profile.headline}
-    </p>
+      <p class="meta-label hero-eyebrow">// HELLO, I'M</p>
 
-    <div class="hero-actions">
-      <a href="#work" class="hero-cta hero-cta--primary">
-        <span>Explore my work</span>
-        <span aria-hidden="true">↗</span>
-      </a>
+      <h1 id="hero-heading" class="hero-name">
+        BHARGAVA A.
+      </h1>
 
-      <a href={resumeHref} class="hero-cta hero-cta--secondary">
-        <span>Download resume</span>
-        <span aria-hidden="true">↓</span>
-      </a>
+      <p class="hero-role">
+        {profile.activeRole}
+      </p>
+
+      <p class="hero-hook">
+        Building reliable <strong>backend services</strong>, <strong>clean architectures</strong>, and <strong>database-backed workflows</strong> — from <strong>Java &amp; Spring Boot</strong> to <strong>AI systems</strong>.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#projects" class="hero-cta hero-cta--primary">
+          <span>Explore Projects</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+
+        <a href="#contact" class="hero-cta hero-cta--secondary">
+          <span>Contact</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <p class="meta-label credential-strip">
+        B.TECH CSBS &middot; CGPA 8.75/10 &middot; CHENNAI, INDIA
+      </p>
+    </div>
+
+    <!-- Right 5 Columns: 4:5 Portrait Stage + Boxless 5-Icon Revolving Orbit -->
+    <div class="hero-visual">
+      <div class="orbit-assembly">
+        <!-- 5-Icon Revolving Orbital Ring (3D tilted plane) -->
+        <div class="orbit-tilt-plane">
+          <div class="orbit-track" aria-label="Core technology orbit">
+            {orbitIcons.map((icon, index) => (
+              <div class="orbit-slot" style={`--i: ${index};`}>
+                <div class="orbit-slot-upright">
+                  <div class="orbit-badge" tabindex="0" aria-label={icon.label}>
+                    <span class="orbit-float" style={`--float-delay: ${index * -0.8}s;`}>
+                      <img
+                        src={icon.src}
+                        alt={icon.label}
+                        class={`orbit-icon orbit-icon--${icon.theme}`}
+                        width="64"
+                        height="64"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="orbit-badge-label">{icon.label}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 4:5 Spatial Portrait Stage -->
+        <div class="spatial-stage portrait-stage">
+          <div class="spatial-card portrait-card" data-tilt>
+            <span class="rim-light rim-light--top" aria-hidden="true"></span>
+            <span class="rim-light rim-light--bottom" aria-hidden="true"></span>
+
+            <span class="corner-bracket corner-bracket--tl" aria-hidden="true"></span>
+            <span class="corner-bracket corner-bracket--tr" aria-hidden="true"></span>
+            <span class="corner-bracket corner-bracket--bl" aria-hidden="true"></span>
+            <span class="corner-bracket corner-bracket--br" aria-hidden="true"></span>
+
+            <div class="portrait-media">
+              <img
+                id="profile-portrait-img"
+                class="portrait-img"
+                src="/images/profile-photo.webp"
+                alt={profile.fullName}
+                decoding="async"
+                fetchpriority="high"
+              />
+
+              <div id="profile-portrait-fallback" class="portrait-fallback" aria-hidden="true" hidden>
+                <svg class="holo-silhouette" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="holo-grad" x1="100" y1="20" x2="100" y2="230" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+                      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.22" />
+                      <stop offset="100%" stop-color="#03050a" stop-opacity="0.05" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="100" cy="76" r="36" fill="url(#holo-grad)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.2" />
+                  <path
+                    d="M36 220C36 168 64 136 100 136C136 136 164 168 164 220"
+                    fill="url(#holo-grad)"
+                    stroke="rgba(56, 189, 248, 0.38)"
+                    stroke-width="1.2"
+                  />
+                </svg>
+                <span class="meta-label fallback-label">JAVA · BACKEND · AI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-
-  <a href="#about" class="scroll-indicator" aria-label="Scroll to explore about section">
-    <span class="meta-label scroll-indicator-text">SCROLL TO EXPLORE</span>
-    <span class="scroll-indicator-arrow" aria-hidden="true">↓</span>
-  </a>
 </section>
+
+<script>
+  import { initSpatialEffects } from "../../scripts/spatialEffects";
+
+  let cleanupSpatial: (() => void) | undefined;
+
+  const initHeroPortraitAndTilt = () => {
+    cleanupSpatial?.();
+    cleanupSpatial = initSpatialEffects();
+
+    const img = document.getElementById("profile-portrait-img") as HTMLImageElement | null;
+    const fallback = document.getElementById("profile-portrait-fallback");
+
+    if (img && fallback) {
+      const showFallback = () => {
+        img.hidden = true;
+        fallback.hidden = false;
+      };
+
+      const showImage = () => {
+        img.hidden = false;
+        fallback.hidden = true;
+      };
+
+      img.addEventListener("error", showFallback, { once: true });
+      img.addEventListener("load", showImage, { once: true });
+
+      if (img.complete) {
+        if (img.naturalWidth === 0) {
+          showFallback();
+        } else {
+          showImage();
+        }
+      }
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initHeroPortraitAndTilt, { once: true });
+  } else {
+    initHeroPortraitAndTilt();
+  }
+</script>
 
 <style>
   .spatial-hero {
     position: relative;
     min-height: 100svh;
     width: 100%;
-    padding-top: var(--nav-height, 76px);
-    padding-bottom: 4.5rem;
-    padding-inline: clamp(1.25rem, 4vw, 3rem);
+    max-width: 100%;
+    padding-top: calc(var(--nav-height, 76px) + 1rem);
+    padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    text-align: center;
+    overflow: hidden;
   }
 
-  .hero-container {
+  .hero-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -52%);
+    font-family: var(--font-display);
+    font-size: clamp(5.5rem, 18vw, 15rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--text-primary, #f8fafc);
+    opacity: 0.03;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    z-index: 0;
+  }
+
+  .spatial-hero > .container {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 900px;
-    margin-inline: auto;
+    min-width: 0;
+    max-width: min(var(--container-max, 1240px), 100%);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    min-width: 0;
+  }
+
+  .hero-content {
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .status-pill {
+    display: inline-flex;
     align-items: center;
+    gap: 0.55rem;
+    max-width: 100%;
+    padding: 0.4rem 0.9rem;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid rgba(16, 185, 129, 0.34);
+    background: rgba(16, 185, 129, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald, #10b981);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
+    animation: status-pulse 2.4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes status-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.85);
+    }
+  }
+
+  .status-text {
+    color: #6ee7b7;
+    letter-spacing: 0.1em;
+    white-space: normal;
+    min-width: 0;
   }
 
   .hero-eyebrow {
-    margin-bottom: 1.5rem;
-    padding: 0.375rem 0.875rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(85, 214, 255, 0.22);
-    background: rgba(13, 17, 25, 0.68);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    margin-bottom: 0.375rem;
+    color: var(--text-muted, #64748b);
+    letter-spacing: 0.16em;
   }
 
-  .hero-title {
-    margin-bottom: 1.5rem;
-    max-width: 15ch;
-    text-wrap: balance;
-    background: linear-gradient(180deg, #F4F5F7 30%, #A1A8B3 100%);
+  .hero-name {
+    margin-bottom: 0.5rem;
+    font-size: clamp(2.625rem, 5.2vw, 4.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    word-spacing: 0.14em;
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .hero-role {
+    margin-bottom: 1.125rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.5vw, 2.125rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #f59e0b 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  .hero-description {
-    max-width: 64ch;
-    margin-bottom: 2.25rem;
-    color: var(--text-secondary, #A1A8B3);
-    font-size: clamp(1rem, 1.35vw, 1.25rem);
-    line-height: 1.65;
+  .hero-hook {
+    width: 100%;
+    max-width: 54ch;
+    margin-bottom: 1.75rem;
+    color: var(--text-secondary, #94a3b8);
+    font-size: clamp(0.95rem, 1.15vw, 1.125rem);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  .hero-hook strong {
+    color: var(--text-primary, #f8fafc);
+    font-weight: 600;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 1rem;
+    gap: 0.875rem;
+    margin-bottom: 1.375rem;
   }
 
   .hero-cta {
@@ -103,9 +328,9 @@ const resumeHref = profile.resumeUrl || "/resume";
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 48px;
-    padding: 0.75rem 1.5rem;
-    border-radius: 9999px;
+    min-height: 46px;
+    padding: 0.7rem 1.45rem;
+    border-radius: var(--radius-pill, 999px);
     font-family: var(--font-body);
     font-size: 0.9375rem;
     font-weight: 500;
@@ -119,65 +344,403 @@ const resumeHref = profile.resumeUrl || "/resume";
   }
 
   .hero-cta--primary {
-    border: 1px solid rgba(85, 214, 255, 0.45);
-    background: linear-gradient(135deg, rgba(57, 123, 255, 0.92), rgba(85, 214, 255, 0.22));
-    background-color: var(--accent-blue, #397BFF);
-    color: var(--text-primary, #F4F5F7);
-    box-shadow: 0 10px 30px -10px rgba(57, 123, 255, 0.55);
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    background: rgba(12, 18, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-primary, #f8fafc);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 0 24px rgba(56, 189, 248, 0.22);
   }
 
   .hero-cta--primary:hover {
     transform: translateY(-1px);
-    border-color: var(--accent-cyan, #55D6FF);
-    box-shadow: 0 14px 34px -10px rgba(85, 214, 255, 0.45);
+    border-color: var(--accent-cyan, #38bdf8);
+    background: rgba(18, 26, 46, 0.88);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 0 30px rgba(56, 189, 248, 0.36);
   }
 
   .hero-cta--secondary {
-    border: 1px solid var(--border-visible, #303D50);
-    background: rgba(18, 24, 36, 0.65);
+    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: var(--surface-1, rgba(12, 18, 32, 0.72));
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    color: var(--text-primary, #F4F5F7);
+    color: var(--text-primary, #f8fafc);
   }
 
   .hero-cta--secondary:hover {
     transform: translateY(-1px);
-    border-color: var(--accent-cyan, #55D6FF);
-    background: rgba(18, 24, 36, 0.9);
+    border-color: var(--accent-cyan, #38bdf8);
+    background: var(--surface-2, rgba(18, 26, 46, 0.84));
   }
 
-  .scroll-indicator {
+  .credential-strip {
+    color: var(--text-muted, #64748b);
+    letter-spacing: 0.08em;
+  }
+
+  /* Right Column: Portrait Stage + Boxless 5-Icon Revolving Orbit */
+  .hero-visual {
+    min-width: 0;
+    max-width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-block: 1.5rem;
+  }
+
+  .orbit-assembly {
+    --orbit-size: 286px;
+    --orbit-radius: 143px;
+    --icon-size: 46px;
+    position: relative;
+    width: var(--orbit-size);
+    height: var(--orbit-size);
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-tilt-plane {
     position: absolute;
-    bottom: 1.5rem;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: perspective(900px) rotateX(12deg) rotateY(-6deg);
+    transform-style: preserve-3d;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .orbit-track {
+    position: relative;
+    width: var(--orbit-size);
+    height: var(--orbit-size);
+    border-radius: 50%;
+    border: 1px dashed rgba(56, 189, 248, 0.16);
+    animation: orbit-spin 28s linear infinite;
+    pointer-events: none;
+  }
+
+  .orbit-slot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform: rotate(calc(var(--i) * 72deg)) translateY(calc(var(--orbit-radius) * -1));
+  }
+
+  .orbit-slot-upright {
+    transform: rotate(calc(var(--i) * -72deg));
+  }
+
+  .orbit-badge {
+    position: relative;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin: calc(var(--icon-size) * -0.5) 0 0 calc(var(--icon-size) * -0.5);
+    padding: 0;
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    animation: orbit-counter-spin 28s linear infinite;
+    transition: transform 0.22s ease;
+  }
+
+  .orbit-float {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    animation: icon-float 4s ease-in-out infinite alternate;
+    animation-delay: var(--float-delay, 0s);
+  }
+
+  .orbit-icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .orbit-icon--cyan {
+    filter:
+      drop-shadow(0 14px 18px rgba(0, 0, 0, 0.72))
+      drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+  }
+
+  .orbit-icon--warm {
+    filter:
+      drop-shadow(0 14px 18px rgba(0, 0, 0, 0.72))
+      drop-shadow(0 0 18px rgba(245, 158, 11, 0.38));
+  }
+
+  .orbit-badge-label {
+    position: absolute;
+    top: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding-inline: 0.75rem;
-    text-decoration: none;
-    color: var(--text-muted, #687383);
-    transition: color 0.2s ease;
-  }
-
-  .scroll-indicator:hover {
-    color: var(--text-secondary, #A1A8B3);
-  }
-
-  .scroll-indicator-text {
-    color: inherit;
-    letter-spacing: 0.16em;
-  }
-
-  .scroll-indicator-arrow {
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(6, 13, 31, 0.94);
+    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
     font-family: var(--font-mono);
-    font-size: 0.875rem;
-    color: var(--accent-cyan, #55D6FF);
+    font-size: 0.6875rem;
+    color: var(--text-primary, #f8fafc);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .orbit-badge:hover,
+  .orbit-badge:focus-visible {
+    transform: scale(1.18);
+  }
+
+  .orbit-badge:hover .orbit-badge-label,
+  .orbit-badge:focus-visible .orbit-badge-label {
+    opacity: 1;
+  }
+
+  .orbit-track:has(.orbit-badge:hover),
+  .orbit-track:has(.orbit-badge:hover) .orbit-badge,
+  .orbit-track:has(.orbit-badge:hover) .orbit-float,
+  .orbit-track:has(.orbit-badge:focus-visible),
+  .orbit-track:has(.orbit-badge:focus-visible) .orbit-badge,
+  .orbit-track:has(.orbit-badge:focus-visible) .orbit-float {
+    animation-play-state: paused;
+  }
+
+  @keyframes orbit-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes orbit-counter-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @keyframes icon-float {
+    from {
+      transform: translateY(-4px);
+    }
+    to {
+      transform: translateY(4px);
+    }
+  }
+
+  .portrait-stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-width: 0;
+    max-width: min(220px, 74%);
+  }
+
+  .portrait-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-card, 18px);
+    background:
+      radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.14), transparent 58%),
+      linear-gradient(165deg, rgba(18, 26, 46, 0.9), rgba(6, 13, 31, 0.95));
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    box-shadow:
+      0 24px 60px -18px rgba(3, 5, 10, 0.85),
+      var(--glow-cyan, 0 0 28px rgba(56, 189, 248, 0.22));
+    overflow: visible;
+  }
+
+  .portrait-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.35)) drop-shadow(0 2px 6px rgba(248, 250, 252, 0.18));
+  }
+
+  .portrait-img[hidden],
+  .portrait-fallback[hidden] {
+    display: none;
+  }
+
+  .portrait-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(56, 189, 248, 0.16), transparent 62%),
+      radial-gradient(circle at 50% 82%, rgba(245, 158, 11, 0.08), transparent 52%);
+  }
+
+  .holo-silhouette {
+    width: 68%;
+    max-width: 160px;
+    height: auto;
+    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.28));
+  }
+
+  .fallback-label {
+    color: var(--text-muted, #64748b);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+  }
+
+  .rim-light {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    height: 1px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.65), transparent);
+  }
+
+  .rim-light--top {
+    top: -1px;
+  }
+
+  .rim-light--bottom {
+    bottom: -1px;
+  }
+
+  .corner-bracket {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    z-index: 3;
+    border-color: var(--accent-cyan, #38bdf8);
+    border-style: solid;
+    opacity: 0.85;
+  }
+
+  .corner-bracket--tl {
+    top: -2px;
+    left: -2px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 10px;
+  }
+
+  .corner-bracket--tr {
+    top: -2px;
+    right: -2px;
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: 10px;
+  }
+
+  .corner-bracket--bl {
+    bottom: -2px;
+    left: -2px;
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: 10px;
+  }
+
+  .corner-bracket--br {
+    bottom: -2px;
+    right: -2px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 10px;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .hero-content {
+      grid-column: span 7;
+    }
+
+    .hero-visual {
+      grid-column: span 5;
+      justify-content: flex-end;
+    }
+
+    .orbit-assembly {
+      --orbit-size: 420px;
+      --orbit-radius: 210px;
+    }
+
+    .portrait-stage {
+      max-width: 300px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .orbit-assembly {
+      --orbit-size: 440px;
+      --orbit-radius: 220px;
+      --icon-size: 64px;
+    }
+
+    .portrait-stage {
+      max-width: 310px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .status-dot {
+      animation: none;
+    }
+
     .hero-cta:hover {
+      transform: none;
+    }
+
+    .orbit-tilt-plane {
+      transform: none;
+    }
+
+    .orbit-track,
+    .orbit-badge,
+    .orbit-float {
+      animation: none !important;
+    }
+
+    .orbit-badge:hover,
+    .orbit-badge:focus-visible {
       transform: none;
     }
   }

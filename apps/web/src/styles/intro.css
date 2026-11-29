@@ -24,7 +24,7 @@ html.intro-seen #iceberg-intro {
   background: #030a14;
   opacity: 1;
   transition: opacity 0.6s ease;
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-family: "Exo 2", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -115,7 +115,7 @@ html.intro-seen #iceberg-intro {
   width: min(92%, 28ch);
   padding-inline: 0.5rem;
   text-align: center;
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-family: "Exo 2", system-ui, -apple-system, sans-serif;
   font-size: clamp(1.35rem, 3.2vw, 3.25rem);
   font-weight: 500;
   line-height: 1.15;
@@ -168,7 +168,7 @@ html.intro-seen #iceberg-intro {
   border: 1px solid rgba(248, 250, 252, 0.24);
   background: rgba(3, 10, 20, 0.72);
   color: #f8fafc;
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-family: "Exo 2", system-ui, -apple-system, sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.04em;

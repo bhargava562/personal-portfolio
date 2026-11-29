@@ -14,11 +14,12 @@ import portfolioData from "../data/portfolio.json";
 const { profile } = portfolioData;
 
 const stubSections = [
-  { id: "about", index: "02", title: "About & Philosophy" },
-  { id: "experience", index: "03", title: "Experience" },
-  { id: "work", index: "04", title: "Selected Work" },
-  { id: "stack", index: "05", title: "Tech Stack & Capabilities" },
-  { id: "contact", index: "06", title: "Contact" },
+  { id: "experience", index: "02", title: "Experience" },
+  { id: "projects", index: "03", title: "Projects" },
+  { id: "skills", index: "04", title: "Skills & Tech Stack" },
+  { id: "achievements", index: "05", title: "Achievements" },
+  { id: "publications", index: "06", title: "Publications" },
+  { id: "contact", index: "07", title: "Contact" },
 ];
 ---
 
@@ -70,6 +71,25 @@ const stubSections = [
         ))}
       </div>
     </main>
+
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true"></div>
+
+    <script>
+      import { initCustomCursor } from "../scripts/customCursor";
+
+      let cleanupCursor: (() => void) | undefined;
+
+      const mountCursor = () => {
+        cleanupCursor?.();
+        cleanupCursor = initCustomCursor();
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountCursor, { once: true });
+      } else {
+        mountCursor();
+      }
+    </script>
   </body>
 </html>
 

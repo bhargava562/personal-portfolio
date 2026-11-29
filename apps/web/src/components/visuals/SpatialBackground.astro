@@ -1,10 +1,27 @@
 ---
-/* Global Spatial Dark Atmospheric Background + Orbital Hairline Geometry */
+/* 4-Layer Abyssal Depth Engine: Volumetric Aurora, Spatial Particle Canvas, 3D Perspective Grid & Scroll Depth Vignette */
 ---
 
-<div class="spatial-bg spatial-atmosphere" aria-hidden="true">
-  <div class="spatial-bg-grid spatial-grid"></div>
+<div class="spatial-bg" aria-hidden="true">
+  <!-- Layer 1: CSS Volumetric Aurora & Iceberg God-Rays -->
+  <div class="aurora-layer">
+    <div class="aurora-orb aurora-orb--cyan"></div>
+    <div class="aurora-orb aurora-orb--electric"></div>
+    <div class="aurora-orb aurora-orb--violet"></div>
+    <div class="aurora-orb aurora-orb--amber"></div>
 
+    <div class="god-ray god-ray--left"></div>
+    <div class="god-ray god-ray--right"></div>
+  </div>
+
+  <!-- Layer 3a: CSS 3D Perspective Floor Grid & Horizon Arc -->
+  <div class="perspective-stage">
+    <div class="perspective-grid-plane"></div>
+  </div>
+
+  <div class="horizon-arc"></div>
+
+  <!-- Orbital Artwork & Hairline Perspective Rings -->
   <div class="orbital-stage">
     <img
       id="hero-orbital-art"
@@ -22,20 +39,19 @@
     >
       <defs>
         <radialGradient id="orbital-ring-fade" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#55D6FF" stop-opacity="0.06" />
-          <stop offset="55%" stop-color="#397BFF" stop-opacity="0.22" />
-          <stop offset="85%" stop-color="#9466FF" stop-opacity="0.14" />
-          <stop offset="100%" stop-color="#050608" stop-opacity="0" />
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.06" />
+          <stop offset="55%" stop-color="#3b82f6" stop-opacity="0.2" />
+          <stop offset="85%" stop-color="#818cf8" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#03050a" stop-opacity="0" />
         </radialGradient>
       </defs>
 
-      <!-- Outer architectural perspective rings -->
       <circle cx="600" cy="600" r="520" stroke="url(#orbital-ring-fade)" stroke-width="1" />
       <circle
         cx="600"
         cy="600"
         r="410"
-        stroke="rgba(85, 214, 255, 0.14)"
+        stroke="rgba(56, 189, 248, 0.14)"
         stroke-width="1"
         stroke-dasharray="4 10"
       />
@@ -45,7 +61,7 @@
         rx="540"
         ry="210"
         transform="rotate(-18 600 600)"
-        stroke="rgba(57, 123, 255, 0.22)"
+        stroke="rgba(59, 130, 246, 0.2)"
         stroke-width="1"
       />
       <ellipse
@@ -54,33 +70,51 @@
         rx="470"
         ry="175"
         transform="rotate(24 600 600)"
-        stroke="rgba(148, 102, 255, 0.18)"
+        stroke="rgba(129, 140, 248, 0.16)"
         stroke-width="1"
       />
-      <circle cx="600" cy="600" r="275" stroke="rgba(48, 61, 80, 0.35)" stroke-width="1" />
+      <circle cx="600" cy="600" r="275" stroke="rgba(148, 163, 184, 0.16)" stroke-width="1" />
 
-      <!-- Orbital telemetry nodes -->
-      <circle cx="1010" cy="450" r="3" fill="#55D6FF" fill-opacity="0.65" />
-      <circle cx="215" cy="725" r="2.5" fill="#9466FF" fill-opacity="0.65" />
-      <circle cx="600" cy="80" r="2.5" fill="#397BFF" fill-opacity="0.6" />
+      <circle cx="1010" cy="450" r="3" fill="#38bdf8" fill-opacity="0.65" />
+      <circle cx="215" cy="725" r="2.5" fill="#818cf8" fill-opacity="0.65" />
+      <circle cx="600" cy="80" r="2.5" fill="#3b82f6" fill-opacity="0.6" />
     </svg>
   </div>
 
-  <!-- Dark center vignette mask to guarantee crisp contrast behind hero typography -->
-  <div class="spatial-center-mask"></div>
+  <!-- Layer 2: Interactive 3D Particle Constellation Canvas -->
+  <canvas id="spatial-particles" class="spatial-particles"></canvas>
+
+  <!-- Layer 4: Scroll Depth Tint & High-Contrast Radial Vignette -->
+  <div class="depth-tint-layer"></div>
+  <div class="spatial-vignette"></div>
 </div>
 
 <script>
-  const orbitalArt = document.getElementById("hero-orbital-art") as HTMLImageElement | null;
-  if (orbitalArt) {
-    const hideIfBroken = () => {
-      orbitalArt.style.display = "none";
-    };
+  import { initSpatialBackground } from "../../scripts/spatialBackground";
 
-    orbitalArt.addEventListener("error", hideIfBroken, { once: true });
-    if (orbitalArt.complete && orbitalArt.naturalWidth === 0) {
-      hideIfBroken();
+  let cleanupBg: (() => void) | undefined;
+
+  const mountSpatialBackground = () => {
+    cleanupBg?.();
+    cleanupBg = initSpatialBackground();
+
+    const orbitalArt = document.getElementById("hero-orbital-art") as HTMLImageElement | null;
+    if (orbitalArt) {
+      const hideIfBroken = () => {
+        orbitalArt.style.display = "none";
+      };
+
+      orbitalArt.addEventListener("error", hideIfBroken, { once: true });
+      if (orbitalArt.complete && orbitalArt.naturalWidth === 0) {
+        hideIfBroken();
+      }
     }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountSpatialBackground, { once: true });
+  } else {
+    mountSpatialBackground();
   }
 </script>
 
@@ -91,20 +125,209 @@
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
+    background: var(--bg-void, #03050a);
   }
 
-  .spatial-bg-grid {
+  /* Layer 1: Volumetric Aurora & God-Rays */
+  .aurora-layer {
     position: absolute;
     inset: 0;
-    opacity: 0.7;
+    overflow: hidden;
   }
 
+  .aurora-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    will-change: transform;
+  }
+
+  .aurora-orb--cyan {
+    width: 58vw;
+    height: 58vw;
+    max-width: 760px;
+    max-height: 760px;
+    top: -16%;
+    left: 14%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.9), transparent 70%);
+    opacity: calc(0.22 - var(--scroll-depth, 0) * 0.08);
+    animation: aurora-drift-a 20s ease-in-out infinite alternate;
+  }
+
+  .aurora-orb--electric {
+    width: 52vw;
+    height: 52vw;
+    max-width: 680px;
+    max-height: 680px;
+    top: 18%;
+    right: -10%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.9), transparent 70%);
+    opacity: calc(0.22 - var(--scroll-depth, 0) * 0.04);
+    animation: aurora-drift-b 24s ease-in-out infinite alternate;
+  }
+
+  .aurora-orb--violet {
+    width: 50vw;
+    height: 50vw;
+    max-width: 640px;
+    max-height: 640px;
+    bottom: -14%;
+    left: -8%;
+    background: radial-gradient(circle, rgba(129, 140, 248, 0.85), transparent 70%);
+    opacity: calc(0.16 + var(--scroll-depth, 0) * 0.08);
+    animation: aurora-drift-c 28s ease-in-out infinite alternate;
+  }
+
+  .aurora-orb--amber {
+    width: 44vw;
+    height: 44vw;
+    max-width: 560px;
+    max-height: 560px;
+    bottom: -18%;
+    right: 12%;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.72), transparent 70%);
+    opacity: calc(0.05 + var(--scroll-depth, 0) * 0.14);
+    animation: aurora-drift-b 26s ease-in-out infinite alternate-reverse;
+  }
+
+  .god-ray {
+    position: absolute;
+    top: -25%;
+    width: 28vw;
+    max-width: 420px;
+    height: 145vh;
+    mix-blend-mode: screen;
+    opacity: calc(0.32 - var(--scroll-depth, 0) * 0.16);
+    will-change: transform;
+  }
+
+  .god-ray--left {
+    left: 16%;
+    background: linear-gradient(
+      180deg,
+      rgba(56, 189, 248, 0.14) 0%,
+      rgba(59, 130, 246, 0.05) 48%,
+      transparent 100%
+    );
+    transform: rotate(-18deg);
+    animation: ray-sway-a 22s ease-in-out infinite alternate;
+  }
+
+  .god-ray--right {
+    right: 18%;
+    background: linear-gradient(
+      180deg,
+      rgba(129, 140, 248, 0.12) 0%,
+      rgba(56, 189, 248, 0.04) 52%,
+      transparent 100%
+    );
+    transform: rotate(16deg);
+    animation: ray-sway-b 25s ease-in-out infinite alternate;
+  }
+
+  @keyframes aurora-drift-a {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+      transform: translate3d(4vw, 3vh, 0) scale(1.08) rotate(8deg);
+    }
+  }
+
+  @keyframes aurora-drift-b {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+      transform: translate3d(-4vw, 4vh, 0) scale(1.06) rotate(-7deg);
+    }
+  }
+
+  @keyframes aurora-drift-c {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+      transform: translate3d(3vw, -4vh, 0) scale(1.1) rotate(6deg);
+    }
+  }
+
+  @keyframes ray-sway-a {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(-18deg);
+    }
+    100% {
+      transform: translate3d(2vw, 1.5vh, 0) scale(1.04) rotate(-14deg);
+    }
+  }
+
+  @keyframes ray-sway-b {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(16deg);
+    }
+    100% {
+      transform: translate3d(-2vw, 2vh, 0) scale(1.03) rotate(12deg);
+    }
+  }
+
+  /* Layer 3: 3D Perspective Floor Grid & Horizon Arc */
+  .perspective-stage {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 62vh;
+    overflow: hidden;
+    perspective: 750px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 75%, rgba(0, 0, 0, 0.9) 18%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 75%, rgba(0, 0, 0, 0.9) 18%, transparent 78%);
+    opacity: calc(0.95 - var(--scroll-depth, 0) * 0.25);
+  }
+
+  .perspective-grid-plane {
+    position: absolute;
+    left: -25%;
+    right: -25%;
+    top: -120px;
+    bottom: -120px;
+    transform-origin: center bottom;
+    transform: rotateX(68deg);
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+    animation: grid-glide 6s linear infinite;
+    will-change: transform;
+  }
+
+  @keyframes grid-glide {
+    0% {
+      transform: rotateX(68deg) translate3d(0, 0, 0);
+    }
+    100% {
+      transform: rotateX(68deg) translate3d(0, 64px, 0);
+    }
+  }
+
+  .horizon-arc {
+    position: absolute;
+    left: 50%;
+    bottom: 24vh;
+    width: min(1200px, 140vw);
+    height: 220px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border-top: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow: 0 -18px 50px -20px rgba(56, 189, 248, 0.28);
+    opacity: calc(0.65 - var(--scroll-depth, 0) * 0.35);
+  }
+
+  /* Orbital Artwork & Rings */
   .orbital-stage {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    opacity: calc(1 - var(--scroll-depth, 0) * 0.45);
   }
 
   .orbital-art {
@@ -113,7 +336,7 @@
     height: auto;
     max-height: none;
     object-fit: contain;
-    opacity: 0.48;
+    opacity: 0.42;
     mix-blend-mode: screen;
     filter: saturate(1.08);
   }
@@ -123,19 +346,42 @@
     width: min(980px, 125vw);
     height: auto;
     max-width: none;
-    opacity: 0.85;
+    opacity: 0.78;
   }
 
-  .spatial-center-mask {
+  /* Layer 2: Canvas */
+  .spatial-particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Layer 4: Scroll-Depth Tint & High-Contrast Vignette */
+  .depth-tint-layer {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(
-        ellipse 46% 38% at 50% 48%,
-        rgba(5, 6, 8, 0.78) 0%,
-        rgba(5, 6, 8, 0.42) 48%,
-        transparent 80%
-      ),
-      linear-gradient(to bottom, rgba(5, 6, 8, 0.35) 0%, transparent 18%, transparent 82%, rgba(5, 6, 8, 0.85) 100%);
+      radial-gradient(ellipse at 50% 45%, rgba(129, 140, 248, 0.14), transparent 62%),
+      linear-gradient(180deg, rgba(6, 13, 31, 0.2), rgba(18, 12, 8, 0.24));
+    opacity: var(--scroll-depth, 0);
+  }
+
+  .spatial-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at center, transparent 35%, rgba(3, 5, 10, 0.72) 100%),
+      linear-gradient(to bottom, rgba(3, 5, 10, 0.35) 0%, transparent 18%, transparent 82%, rgba(3, 5, 10, 0.85) 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora-orb,
+    .god-ray,
+    .perspective-grid-plane {
+      animation: none !important;
+      will-change: auto;
+    }
   }
 </style>
