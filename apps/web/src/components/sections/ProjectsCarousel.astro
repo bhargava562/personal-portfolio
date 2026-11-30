@@ -37,10 +37,10 @@ const totalProjects = String(projects.length).padStart(2, "0");
             const drawerId = `case-details-${project.id}`;
 
             const bentoItems = [
-              { code: "01 / PROBLEM", tone: "problem", text: project.problemStatement },
-              { code: "02 / SOLUTION", tone: "solution", text: project.solutionSummary },
-              { code: "03 / IMPACT", tone: "impact", text: project.impactSummary },
-              { code: "04 / TAKEAWAY", tone: "takeaway", text: project.lessonsLearned },
+              { heading: "Problem", tone: "problem", text: project.problemStatement },
+              { heading: "Solution", tone: "solution", text: project.solutionSummary },
+              { heading: "Impact", tone: "impact", text: project.impactSummary },
+              { heading: "Takeaway", tone: "takeaway", text: project.lessonsLearned },
             ];
 
             return (
@@ -63,8 +63,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
                       ) : (
                         <div class="project-media-placeholder" aria-hidden="true">
                           <div class="placeholder-grid-sheen"></div>
-                          <span class="placeholder-index">{slideNum} // PREVIEW</span>
-                          <span class="meta-label placeholder-label">SYSTEM ARCHITECTURE</span>
+                          <span class="placeholder-label">Project preview</span>
                         </div>
                       )}
                     </div>
@@ -149,7 +148,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
                     <div class="bento-grid">
                       {bentoItems.map((item) => (
                         <div class={`bento-card bento-card--${item.tone}`}>
-                          <span class="meta-label bento-label">{item.code}</span>
+                          <h4 class="bento-heading">{item.heading}</h4>
                           <p class="bento-text">{item.text}</p>
                         </div>
                       ))}
@@ -329,19 +328,14 @@ const totalProjects = String(projects.length).padStart(2, "0");
     pointer-events: none;
   }
 
-  .placeholder-index {
-    position: relative;
-    font-family: var(--font-display);
-    font-size: clamp(1.375rem, 2.4vw, 1.875rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: rgba(248, 250, 252, 0.35);
-  }
-
   .placeholder-label {
     position: relative;
-    color: var(--text-muted, #64748b);
-    letter-spacing: 0.14em;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 600;
+    color: var(--text-primary, #f8fafc);
+    letter-spacing: -0.015em;
+    text-transform: none;
     text-align: center;
   }
 
@@ -533,29 +527,19 @@ const totalProjects = String(projects.length).padStart(2, "0");
   .bento-card--problem {
     border-top-color: rgba(245, 158, 11, 0.72);
   }
-  .bento-card--problem .bento-label {
-    color: #fbbf24;
-  }
-
   .bento-card--solution {
     border-top-color: rgba(56, 189, 248, 0.78);
   }
-  .bento-card--solution .bento-label {
-    color: var(--accent-cyan, #38bdf8);
-  }
-
   .bento-card--impact {
     border-top-color: rgba(16, 185, 129, 0.78);
   }
-  .bento-card--impact .bento-label {
-    color: #34d399;
-  }
-
   .bento-card--takeaway {
     border-top-color: rgba(129, 140, 248, 0.78);
   }
-  .bento-card--takeaway .bento-label {
-    color: var(--accent-violet, #818cf8);
+  .bento-heading {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary, #f8fafc);
   }
 
   .bento-text {

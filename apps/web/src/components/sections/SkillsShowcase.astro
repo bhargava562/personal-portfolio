@@ -16,38 +16,32 @@ const allSkills = portfolioData.skills as SkillItem[];
 const CATEGORY_GROUPS = [
   {
     id: "languages",
-    label: "Languages",
-    tag: "01 // CORE SYNTAX",
+    label: "Languages · Core Syntax",
     categories: ["language"],
   },
   {
     id: "frameworks",
-    label: "Frameworks & Security",
-    tag: "02 // RUNTIME & AUTH",
+    label: "Frameworks & Security · Runtime & Auth",
     categories: ["framework"],
   },
   {
     id: "databases",
-    label: "Databases & Dev Tooling",
-    tag: "03 // PERSISTENCE & OPS",
+    label: "Databases & Dev Tooling · Persistence & Ops",
     categories: ["database", "tool", "developer_tool"],
   },
   {
     id: "architecture",
-    label: "Backend & CS Architecture",
-    tag: "04 // SYSTEMS DESIGN",
+    label: "Backend & CS Architecture · Systems Design",
     categories: ["concept_pattern"],
   },
   {
     id: "ai-tools",
-    label: "AI Tools & Coding Agents",
-    tag: "05 // AGENTIC TOOLCHAIN",
+    label: "AI Tools & Coding Agents · Agentic Toolchain",
     categories: ["ai_tool"],
   },
   {
     id: "ai-concepts",
-    label: "AI Engineering Concepts",
-    tag: "06 // APPLIED AI",
+    label: "AI Engineering Concepts · Applied AI",
     categories: ["ai_concept"],
   },
 ] as const;
@@ -72,7 +66,6 @@ const groupedSkills = CATEGORY_GROUPS.map((group) => ({
       {groupedSkills.map((group) => (
         <article class="skill-group-card glass-panel" aria-labelledby={`skill-group-${group.id}`}>
           <div class="group-header">
-            <span class="group-tag text-mono">{group.tag}</span>
             <span class="group-count text-mono">{group.items.length}</span>
           </div>
           <h3 id={`skill-group-${group.id}`} class="group-title">
@@ -210,13 +203,6 @@ const groupedSkills = CATEGORY_GROUPS.map((group) => ({
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-  }
-
-  .group-tag {
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    color: var(--accent-cyan);
-    text-transform: uppercase;
   }
 
   .group-count {
