@@ -1,0 +1,732 @@
+---
+import portfolioData from "../../data/portfolio.json";
+import { sanitizeUrl } from "../../utils/security";
+
+const projects = portfolioData.projects;
+const githubProfile = portfolioData.socialProfiles.find(
+  (s) => s.platform.toLowerCase() === "github"
+);
+const githubProfileUrl = sanitizeUrl(githubProfile?.profileUrl) ?? "https://github.com/bhargava562";
+
+const orbitStates = [
+  { label: "LIVE", tone: "emerald" },
+  { label: "THROTTLED", tone: "amber" },
+  { label: "RESTING", tone: "cyan" },
+  { label: "REVOKED", tone: "muted" },
+];
+
+const blocksafeStages = [
+  { label: "Classifier", role: "Intent Scan" },
+  { label: "Router", role: "Risk Triage" },
+  { label: "Honeypot", role: "Safe Trap" },
+];
+---
+
+<section id="projects" class="projects-section" aria-labelledby="projects-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">03 / SELECTED SYSTEMS</p>
+        <h2 id="projects-heading" class="text-section section-title">
+          Flagship Engineering Work
+        </h2>
+        <p class="section-subtitle">
+          Production-minded backend platforms and multi-agent architectures built with explicit tradeoffs.
+        </p>
+      </div>
+
+      <div class="carousel-controls" aria-label="Project carousel controls">
+        <button
+          type="button"
+          class="carousel-btn"
+          data-carousel-prev
+          aria-label="Previous project"
+        >
+          <span aria-hidden="true">←</span>
+        </button>
+
+        <div class="carousel-dots" role="tablist" aria-label="Project slides">
+          {projects.map((project, index) => (
+            <button
+              type="button"
+              class={`carousel-dot${index === 0 ? " is-active" : ""}`}
+              data-carousel-dot={index}
+              role="tab"
+              aria-selected={index === 0 ? "true" : "false"}
+              aria-label={`Show ${project.title}`}
+            >
+              <span class="carousel-dot-bar" aria-hidden="true"></span>
+            </button>
+          ))}
+          <button
+            type="button"
+            class="carousel-dot"
+            data-carousel-dot={projects.length}
+            role="tab"
+            aria-selected="false"
+            aria-label="Show Explore More Systems on GitHub"
+          >
+            <span class="carousel-dot-bar" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="carousel-btn"
+          data-carousel-next
+          aria-label="Next project"
+        >
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="projects-track"
+      class="carousel-track"
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Flagship projects"
+    >
+      {projects.map((project, index) => {
+        const safeGithub = sanitizeUrl(project.githubUrl);
+        const safeLive = sanitizeUrl(project.liveUrl);
+        const safeVideo = sanitizeUrl(project.videoUrl);
+        const isOrbit = project.slug === "orbit";
+
+        const tabs = [
+          { key: "problem", label: "Problem", content: project.problemStatement },
+          { key: "solution", label: "Solution", content: project.solutionSummary },
+          { key: "impact", label: "Impact", content: project.impactSummary },
+          { key: "lessons", label: "Lessons", content: project.lessonsLearned },
+        ];
+
+        return (
+          <article class={`project-slide glass-panel project-card${index === 0 ? " is-active" : ""}`}>
+            <!-- Top/Left Schematic -->
+            <div class="project-schematic" aria-hidden="true">
+              <div class="schematic-header">
+                <span class="meta-label schematic-tag">
+                  {isOrbit ? "CREDENTIAL FAILOVER LOOP" : "MULTI-AGENT PIPELINE"}
+                </span>
+                {isOrbit ? (
+                  <span class="schematic-badge schematic-badge--cyan">ADR-SCOPED MVP</span>
+                ) : (
+                  <span class="schematic-badge schematic-badge--emerald">&lt;2s Latency</span>
+                )}
+              </div>
+
+              {isOrbit ? (
+                <div class="orbit-schematic">
+                  <div class="state-loop">
+                    {orbitStates.map((state, sIdx) => (
+                      <div class={`state-node state-node--${state.tone}`} style={`--step: ${sIdx};`}>
+                        <span class="state-dot"></span>
+                        <span class="state-name">{state.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <svg class="schematic-flow-svg" viewBox="0 0 360 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="16" y1="14" x2="344" y2="14" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5" stroke-dasharray="4 6" />
+                    <circle class="flow-pulse" cx="16" cy="14" r="3.5" fill="#38bdf8" />
+                  </svg>
+                </div>
+              ) : (
+                <div class="blocksafe-schematic">
+                  <div class="pipeline-row">
+                    {blocksafeStages.map((stage, sIdx) => (
+                      <div class="pipeline-step">
+                        <div class="pipeline-node" style={`--step: ${sIdx};`}>
+                          <span class="pipeline-title">{stage.label}</span>
+                          <span class="pipeline-sub">{stage.role}</span>
+                        </div>
+                        {sIdx < blocksafeStages.length - 1 && (
+                          <span class="pipeline-arrow">→</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <!-- Bottom/Right Case Study -->
+            <div class="project-body">
+              <div class="project-title-row">
+                <span class="meta-label project-index">0{index + 1}</span>
+                <h3 class="text-title project-title">{project.title}</h3>
+              </div>
+
+              <div class="case-tabs" role="tablist" aria-label={`${project.title} case study`} data-project-tabs>
+                {tabs.map((tab, tIdx) => (
+                  <button
+                    type="button"
+                    id={`tab-${project.slug}-${tab.key}`}
+                    class={`case-tab${tIdx === 0 ? " is-active" : ""}`}
+                    role="tab"
+                    aria-selected={tIdx === 0 ? "true" : "false"}
+                    aria-controls={`panel-${project.slug}-${tab.key}`}
+                    tabindex={tIdx === 0 ? 0 : -1}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div class="case-panels">
+                {tabs.map((tab, tIdx) => (
+                  <div
+                    id={`panel-${project.slug}-${tab.key}`}
+                    class="case-panel"
+                    role="tabpanel"
+                    aria-labelledby={`tab-${project.slug}-${tab.key}`}
+                    hidden={tIdx !== 0}
+                  >
+                    <p>{tab.content}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div class="project-footer">
+                <ul class="tech-list" aria-label="Technology stack">
+                  {project.techStack.map((tech) => (
+                    <li class="tech-tag">{tech}</li>
+                  ))}
+                </ul>
+
+                <div class="project-links">
+                  {safeGithub && (
+                    <a
+                      href={safeGithub}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-link project-link--primary"
+                    >
+                      <span>GitHub</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {safeLive && (
+                    <a
+                      href={safeLive}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-link"
+                    >
+                      <span>Live</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {safeVideo && (
+                    <a
+                      href={safeVideo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-link"
+                    >
+                      <span>Video</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+
+      <!-- 3rd End-Tile: Explore More Systems on GitHub -->
+      <article class="project-slide glass-panel project-end-tile">
+        <div class="end-tile-inner">
+          <p class="eyebrow">03 / OPEN SOURCE ARCHIVE</p>
+          <h3 class="text-title end-tile-title">Explore More Systems on GitHub</h3>
+          <p class="end-tile-copy">
+            Browse additional Java Spring Boot services, backend APIs, competitive programming solutions, and architectural experiments.
+          </p>
+          <a
+            href={githubProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project-link project-link--primary end-tile-cta"
+          >
+            <span>Open GitHub Profile</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initProjectsCarousel } from "../../scripts/projectsCarousel";
+
+  let cleanupCarousel: (() => void) | undefined;
+
+  const mountCarousel = () => {
+    cleanupCarousel?.();
+    cleanupCarousel = initProjectsCarousel();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountCarousel, { once: true });
+  } else {
+    mountCarousel();
+  }
+</script>
+
+<style>
+  .projects-section {
+    padding-block: var(--section-gap, clamp(5rem, 10vw, 8.5rem));
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-title {
+    margin-top: 0.625rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .section-subtitle {
+    max-width: 56ch;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .carousel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: var(--surface-1, rgba(12, 18, 32, 0.72));
+    color: var(--text-primary, #f8fafc);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .carousel-btn:hover:not(:disabled) {
+    border-color: var(--accent-cyan, #38bdf8);
+    background: var(--surface-2, rgba(18, 26, 46, 0.84));
+  }
+
+  .carousel-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .carousel-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .carousel-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 44px;
+    padding: 0 4px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .carousel-dot-bar {
+    display: block;
+    width: 18px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.28);
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .carousel-dot.is-active .carousel-dot-bar {
+    width: 30px;
+    background: var(--accent-cyan, #38bdf8);
+  }
+
+  /* Horizontal Scroll-Snap Track */
+  .carousel-track {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    padding-bottom: 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+    cursor: grab;
+  }
+
+  .carousel-track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+
+  .carousel-track::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .carousel-track::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.32);
+    border-radius: 999px;
+  }
+
+  .project-slide {
+    flex: 0 0 min(86vw, 760px);
+    min-width: min(86vw, 760px);
+    scroll-snap-align: start;
+    border-radius: var(--radius-card, 18px);
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .project-slide.is-active {
+    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
+    box-shadow: 0 20px 50px -24px rgba(56, 189, 248, 0.28);
+  }
+
+  /* Schematic Panel */
+  .project-schematic {
+    padding: 1.125rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(3, 5, 10, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .schematic-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .schematic-tag {
+    color: var(--text-muted, #64748b);
+  }
+
+  .schematic-badge {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .schematic-badge--cyan {
+    color: var(--accent-cyan, #38bdf8);
+    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .schematic-badge--emerald {
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .state-loop {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .state-node {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(12, 18, 32, 0.7);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-primary, #f8fafc);
+    animation: node-cycle 4.8s ease-in-out infinite;
+    animation-delay: calc(var(--step) * 1.2s);
+  }
+
+  .state-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .state-node--emerald .state-dot {
+    background: #10b981;
+  }
+  .state-node--amber .state-dot {
+    background: #f59e0b;
+  }
+  .state-node--cyan .state-dot {
+    background: #38bdf8;
+  }
+  .state-node--muted .state-dot {
+    background: #64748b;
+  }
+
+  .schematic-flow-svg {
+    width: 100%;
+    height: 24px;
+    margin-top: 0.25rem;
+  }
+
+  .flow-pulse {
+    animation: pulse-slide 3.2s linear infinite;
+  }
+
+  @keyframes node-cycle {
+    0%,
+    100% {
+      border-color: var(--border-subtle, rgba(148, 163, 184, 0.14));
+    }
+    25% {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+  }
+
+  @keyframes pulse-slide {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(328px);
+      opacity: 0;
+    }
+  }
+
+  .pipeline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pipeline-node {
+    padding: 0.5rem 0.875rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(12, 18, 32, 0.78);
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    animation: node-cycle 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--step) * 1.2s);
+  }
+
+  .pipeline-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .pipeline-sub {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-muted, #64748b);
+  }
+
+  .pipeline-arrow {
+    font-family: var(--font-mono);
+    color: var(--accent-cyan, #38bdf8);
+  }
+
+  /* Case Study Body */
+  .project-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    flex: 1;
+  }
+
+  .project-title-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .project-index {
+    color: var(--accent-cyan, #38bdf8);
+  }
+
+  .case-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    padding-bottom: 0.625rem;
+  }
+
+  .case-tab {
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary, #94a3b8);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .case-tab:hover {
+    color: var(--text-primary, #f8fafc);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .case-tab.is-active {
+    color: var(--text-primary, #f8fafc);
+    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .case-panel {
+    min-height: 5.5rem;
+  }
+
+  .case-panel p {
+    color: var(--text-secondary, #94a3b8);
+    line-height: 1.65;
+  }
+
+  .project-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .tech-tag {
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(6, 13, 31, 0.72);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(12, 18, 32, 0.72);
+    color: var(--text-primary, #f8fafc);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .project-link--primary {
+    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .project-link:hover {
+    border-color: var(--accent-cyan, #38bdf8);
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  /* 3rd End-Tile */
+  .project-end-tile {
+    flex: 0 0 min(86vw, 480px);
+    min-width: min(86vw, 480px);
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .end-tile-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .end-tile-copy {
+    max-width: 40ch;
+  }
+
+  @media (min-width: 640px) {
+    .state-loop {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .state-node,
+    .pipeline-node,
+    .flow-pulse {
+      animation: none !important;
+    }
+  }
+</style>

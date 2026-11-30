@@ -9,14 +9,14 @@ import IcebergIntro from "../components/intro/IcebergIntro.astro";
 import Navbar from "../components/navigation/Navbar.astro";
 import SpatialBackground from "../components/visuals/SpatialBackground.astro";
 import SpatialHero from "../components/sections/SpatialHero.astro";
+import ExperienceTimeline from "../components/sections/ExperienceTimeline.astro";
+import ProjectsCarousel from "../components/sections/ProjectsCarousel.astro";
+import SkillsShowcase from "../components/sections/SkillsShowcase.astro";
 import portfolioData from "../data/portfolio.json";
 
 const { profile } = portfolioData;
 
 const stubSections = [
-  { id: "experience", index: "02", title: "Experience" },
-  { id: "projects", index: "03", title: "Projects" },
-  { id: "skills", index: "04", title: "Skills & Tech Stack" },
   { id: "achievements", index: "05", title: "Achievements" },
   { id: "publications", index: "06", title: "Publications" },
   { id: "contact", index: "07", title: "Contact" },
@@ -55,11 +55,17 @@ const stubSections = [
     <main id="main-content" tabindex="-1">
       <SpatialHero />
 
+      <ExperienceTimeline />
+
+      <ProjectsCarousel />
+
+      <SkillsShowcase />
+
       <div class="container stub-stack">
         {stubSections.map((section) => (
           <section id={section.id} class="stub-section glass-panel" aria-labelledby={`stub-${section.id}`}>
             <p class="eyebrow">
-              {section.index} / CHECKPOINT 1 PREVIEW
+              {section.index} / PHASE 3 PREVIEW
             </p>
             <h2 id={`stub-${section.id}`} class="text-title stub-title">
               {section.title}

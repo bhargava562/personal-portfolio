@@ -1,0 +1,578 @@
+---
+import portfolioData from "../../data/portfolio.json";
+
+interface SkillItem {
+  name: string;
+  proficiency: number;
+}
+
+const allSkills = portfolioData.skills as SkillItem[];
+const skillMap = new Map(allSkills.map((s) => [s.name, s.proficiency]));
+
+interface DomainDefinition {
+  id: string;
+  label: string;
+  shortLabel: string;
+  skills: string[];
+  takeaway: string;
+}
+
+const DOMAINS: DomainDefinition[] = [
+  {
+    id: "backend-api",
+    label: "Backend & API Services",
+    shortLabel: "Backend & APIs",
+    skills: [
+      "Java",
+      "Spring Boot",
+      "FastAPI",
+      "REST API Development",
+      "Spring Security",
+      "JWT Authentication",
+      "Role-Based Access Control (RBAC)",
+    ],
+    takeaway:
+      "Ships stateless JWT/RBAC REST services in Spring Boot & FastAPI with production auth hygiene.",
+  },
+  {
+    id: "data-reliability",
+    label: "Data & System Reliability",
+    shortLabel: "Data & Reliability",
+    skills: [
+      "PostgreSQL",
+      "SQL",
+      "Supabase",
+      "Database Design",
+      "Connection Pooling",
+      "TTL Caching",
+      "API Rate Limiting",
+      "Optimistic Locking",
+    ],
+    takeaway:
+      "Prevents double-bookings and latency spikes via pooling, TTL caching, rate limits, and @Version locks.",
+  },
+  {
+    id: "frontend-ui",
+    label: "Frontend & UI Delivery",
+    shortLabel: "Frontend & UI",
+    skills: ["TypeScript", "JavaScript", "React.js", "Tailwind CSS"],
+    takeaway:
+      "Delivers modular TypeScript + React interfaces across multi-route dashboards and booking flows.",
+  },
+  {
+    id: "ai-agentic",
+    label: "AI & Agentic Workflows",
+    shortLabel: "AI & Agentic",
+    skills: [
+      "Spring AI",
+      "Prompt Engineering",
+      "Context Engineering",
+      "Multi-Model Workflows",
+      "AI-Assisted Software Development",
+      "Agentic Workflow Design",
+      "Model Context Protocol (MCP)",
+    ],
+    takeaway:
+      "Orchestrates Spring AI, MCP tools, and multi-model context workflows with human verification.",
+  },
+  {
+    id: "core-cs",
+    label: "Core CS & Problem Solving",
+    shortLabel: "Core CS & DSA",
+    skills: [
+      "Object-Oriented Programming",
+      "Data Structures & Algorithms",
+      "Python",
+      "C++",
+    ],
+    takeaway:
+      "Backed by 200+ LeetCode problems, OOP fundamentals, and Java SE 21 certification prep.",
+  },
+  {
+    id: "workflow-ops",
+    label: "Engineering Workflow & Ops",
+    shortLabel: "Workflow & Ops",
+    skills: ["Git", "GitHub", "Docker", "Postman", "Visual Studio Code"],
+    takeaway:
+      "Maintains clean parallel Git workflows, Dockerized services, and Postman-verified API contracts.",
+  },
+];
+
+function getTier(score: number): { label: string; tone: "emerald" | "cyan" | "amber" } {
+  if (score >= 75) {
+    return { label: "Production-Ready", tone: "emerald" };
+  }
+  if (score >= 65) {
+    return { label: "Strong Foundation", tone: "cyan" };
+  }
+  return { label: "Growing Depth", tone: "amber" };
+}
+
+const computedDomains = DOMAINS.map((domain, index) => {
+  const matched = domain.skills
+    .map((name) => {
+      const level = skillMap.get(name);
+      return typeof level === "number" ? { name, proficiency: level } : null;
+    })
+    .filter((item): item is { name: string; proficiency: number } => item !== null);
+
+  const total = matched.reduce((sum, item) => sum + item.proficiency, 0);
+  const score = matched.length > 0 ? Math.round(total / matched.length) : 0;
+  const tier = getTier(score);
+  const topThree = [...matched]
+    .sort((a, b) => b.proficiency - a.proficiency)
+    .slice(0, 3);
+
+  return {
+    ...domain,
+    index,
+    score,
+    tier,
+    topThree,
+  };
+});
+
+// Pure-SVG Hexagonal Radar Geometry
+const CX = 210;
+const CY = 200;
+const MAX_R = 118;
+const RINGS = [25, 50, 75, 100];
+
+function polarPoint(angleDeg: number, radius: number): { x: number; y: number } {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    x: Number((CX + Math.cos(rad) * radius).toFixed(2)),
+    y: Number((CY + Math.sin(rad) * radius).toFixed(2)),
+  };
+}
+
+const hexRings = RINGS.map((pct) => {
+  const r = (pct / 100) * MAX_R;
+  const points = computedDomains
+    .map((_, idx) => {
+      const pt = polarPoint(-90 + idx * 60, r);
+      return `${pt.x},${pt.y}`;
+    })
+    .join(" ");
+  return { pct, points };
+});
+
+const radarAxes = computedDomains.map((domain, idx) => {
+  const angle = -90 + idx * 60;
+  const outer = polarPoint(angle, MAX_R);
+  const vertex = polarPoint(angle, (domain.score / 100) * MAX_R);
+  const labelPos = polarPoint(angle, MAX_R + 30);
+
+  let textAnchor: "middle" | "start" | "end" = "middle";
+  if (Math.cos((angle * Math.PI) / 180) > 0.25) textAnchor = "start";
+  else if (Math.cos((angle * Math.PI) / 180) < -0.25) textAnchor = "end";
+
+  return {
+    ...domain,
+    outer,
+    vertex,
+    labelPos,
+    textAnchor,
+  };
+});
+
+const dataPolygonPoints = radarAxes
+  .map((axis) => `${axis.vertex.x},${axis.vertex.y}`)
+  .join(" ");
+---
+
+<div class="readiness-matrix" aria-labelledby="readiness-heading">
+  <div class="readiness-header">
+    <div>
+      <p class="eyebrow">ENGINEERING READINESS MATRIX</p>
+      <h3 id="readiness-heading" class="text-title readiness-title">
+        Role &amp; System Capability Radar
+      </h3>
+    </div>
+    <p class="readiness-note">
+      Hover or select any radar vertex or challenge card to inspect domain readiness.
+    </p>
+  </div>
+
+  <div class="readiness-grid">
+    <!-- Left (5 cols): Interactive SVG Hexagonal Radar -->
+    <div class="radar-panel glass-panel" id="readiness-radar-panel">
+      <svg
+        class="radar-svg"
+        viewBox="0 0 420 400"
+        role="img"
+        aria-label="Hexagonal Engineering Readiness Radar across 6 core domains"
+      >
+        <defs>
+          <radialGradient id="radar-poly-fill" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.14" />
+          </radialGradient>
+        </defs>
+
+        <!-- Concentric reference hexagons -->
+        {hexRings.map((ring) => (
+          <polygon
+            class="radar-ring"
+            points={ring.points}
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.18)"
+            stroke-width="1"
+          />
+        ))}
+
+        <!-- Radial axis spokes -->
+        {radarAxes.map((axis) => (
+          <line
+            x1={CX}
+            y1={CY}
+            x2={axis.outer.x}
+            y2={axis.outer.y}
+            stroke="rgba(148, 163, 184, 0.16)"
+            stroke-width="1"
+          />
+        ))}
+
+        <!-- Data polygon -->
+        <g class="radar-data-group">
+          <polygon
+            class="radar-data-poly"
+            points={dataPolygonPoints}
+            fill="url(#radar-poly-fill)"
+            stroke="#38bdf8"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </g>
+
+        <!-- Interactive vertices & labels -->
+        {radarAxes.map((axis) => (
+          <g
+            class="radar-axis-group"
+            data-domain-index={String(axis.index)}
+            tabindex="0"
+            role="button"
+            aria-label={`${axis.label}: ${axis.score}% (${axis.tier.label})`}
+          >
+            <circle
+              class="radar-hit"
+              cx={axis.vertex.x}
+              cy={axis.vertex.y}
+              r="18"
+              fill="transparent"
+            />
+            <circle
+              class="radar-vertex"
+              cx={axis.vertex.x}
+              cy={axis.vertex.y}
+              r="5"
+              fill="#38bdf8"
+              stroke="#03050a"
+              stroke-width="2"
+            />
+            <text
+              class="radar-label"
+              x={axis.labelPos.x}
+              y={axis.labelPos.y}
+              text-anchor={axis.textAnchor}
+              dominant-baseline="middle"
+            >
+              {axis.shortLabel}
+            </text>
+            <text
+              class="radar-score"
+              x={axis.labelPos.x}
+              y={axis.labelPos.y + 14}
+              text-anchor={axis.textAnchor}
+              dominant-baseline="middle"
+            >
+              {axis.score}%
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <!-- Right (7 cols): 6 Synchronized Company Challenge Scenario Cards -->
+    <div class="challenge-grid">
+      {computedDomains.map((domain) => (
+        <article
+          class="challenge-card glass-panel"
+          data-domain-index={String(domain.index)}
+          tabindex="0"
+          aria-label={`${domain.label} — ${domain.score}% readiness`}
+        >
+          <div class="challenge-top">
+            <h4 class="challenge-title">{domain.label}</h4>
+            <span class="challenge-score text-mono">{domain.score}%</span>
+          </div>
+
+          <div class="challenge-meta">
+            <span class={`tier-badge tier-badge--${domain.tier.tone} text-mono`}>
+              {domain.tier.label}
+            </span>
+          </div>
+
+          <div class="challenge-backing">
+            {domain.topThree.map((skill) => (
+              <span class="backing-pill text-mono">
+                {skill.name} <strong>{skill.proficiency}%</strong>
+              </span>
+            ))}
+          </div>
+
+          <p class="challenge-takeaway">{domain.takeaway}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .readiness-matrix {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .readiness-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .readiness-title {
+    margin-top: 0.45rem;
+  }
+
+  .readiness-note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 42ch;
+  }
+
+  .readiness-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 1024px) {
+    .readiness-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .radar-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    border-radius: var(--radius-card, 18px);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    min-width: 0;
+  }
+
+  .radar-svg {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .radar-data-group {
+    transform-origin: 210px 200px;
+    transform: scale(0.88);
+    opacity: 0.7;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+  }
+
+  .radar-panel.is-revealed .radar-data-group {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .radar-axis-group {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .radar-vertex {
+    transition: r 0.2s ease, fill 0.2s ease, filter 0.2s ease;
+  }
+
+  .radar-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--text-secondary);
+    transition: fill 0.2s ease;
+  }
+
+  .radar-score {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--accent-cyan);
+  }
+
+  .radar-axis-group:hover .radar-vertex,
+  .radar-axis-group:focus-visible .radar-vertex,
+  .radar-axis-group.is-highlighted .radar-vertex {
+    r: 7.5;
+    fill: #f8fafc;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9));
+  }
+
+  .radar-axis-group:hover .radar-label,
+  .radar-axis-group:focus-visible .radar-label,
+  .radar-axis-group.is-highlighted .radar-label {
+    fill: var(--text-primary);
+  }
+
+  .challenge-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 640px) {
+    .challenge-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .challenge-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.05rem 1.1rem;
+    border-radius: 14px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+    min-width: 0;
+  }
+
+  .challenge-card:hover,
+  .challenge-card:focus-visible,
+  .challenge-card.is-highlighted {
+    border-color: var(--border-cyan);
+    background: var(--surface-2);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
+    transform: translateY(-2px);
+    outline: none;
+  }
+
+  .challenge-card:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-cyan), 0 0 24px rgba(56, 189, 248, 0.22);
+  }
+
+  .challenge-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .challenge-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .challenge-score {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    flex-shrink: 0;
+  }
+
+  .challenge-meta {
+    display: flex;
+    align-items: center;
+  }
+
+  .tier-badge {
+    font-size: 0.68rem;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .tier-badge--emerald {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .tier-badge--cyan {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .tier-badge--amber {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .challenge-backing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .backing-pill {
+    font-size: 0.69rem;
+    color: var(--text-secondary);
+    background: rgba(6, 13, 31, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 6px;
+    padding: 0.16rem 0.42rem;
+  }
+
+  .backing-pill strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .challenge-takeaway {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .radar-data-group {
+      transform: scale(1);
+      opacity: 1;
+      transition: none;
+    }
+
+    .radar-vertex,
+    .radar-label,
+    .challenge-card {
+      transition: none;
+    }
+
+    .challenge-card:hover,
+    .challenge-card:focus-visible,
+    .challenge-card.is-highlighted {
+      transform: none;
+    }
+  }
+</style>

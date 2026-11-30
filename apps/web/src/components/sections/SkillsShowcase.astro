@@ -1,0 +1,407 @@
+---
+import portfolioData from "../../data/portfolio.json";
+import ReadinessMatrix from "./ReadinessMatrix.astro";
+
+interface SkillItem {
+  id: string;
+  name: string;
+  category: string;
+  proficiency: number;
+  proofText: string;
+  displayOrder: number;
+}
+
+const allSkills = portfolioData.skills as SkillItem[];
+
+const CATEGORY_GROUPS = [
+  {
+    id: "languages",
+    label: "Languages",
+    tag: "01 // CORE SYNTAX",
+    categories: ["language"],
+  },
+  {
+    id: "frameworks",
+    label: "Frameworks & Security",
+    tag: "02 // RUNTIME & AUTH",
+    categories: ["framework"],
+  },
+  {
+    id: "databases",
+    label: "Databases & Dev Tooling",
+    tag: "03 // PERSISTENCE & OPS",
+    categories: ["database", "tool", "developer_tool"],
+  },
+  {
+    id: "architecture",
+    label: "Backend & CS Architecture",
+    tag: "04 // SYSTEMS DESIGN",
+    categories: ["concept_pattern"],
+  },
+  {
+    id: "ai-tools",
+    label: "AI Tools & Coding Agents",
+    tag: "05 // AGENTIC TOOLCHAIN",
+    categories: ["ai_tool"],
+  },
+  {
+    id: "ai-concepts",
+    label: "AI Engineering Concepts",
+    tag: "06 // APPLIED AI",
+    categories: ["ai_concept"],
+  },
+] as const;
+
+const groupedSkills = CATEGORY_GROUPS.map((group) => ({
+  ...group,
+  items: allSkills.filter((skill) =>
+    (group.categories as readonly string[]).includes(skill.category)
+  ),
+}));
+---
+
+<section id="skills" class="skills-section" aria-labelledby="skills-heading">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">04 // TECHNICAL ARSENAL &amp; READINESS</p>
+      <h2 id="skills-heading" class="text-section">
+        Skills &amp; Engineering Depth
+      </h2>
+      <p class="section-subtitle">
+        {allSkills.length} verified capabilities across Java backend services, relational data systems, frontend delivery, and agentic AI workflows. Select or hover any skill to inspect project-backed proof.
+      </p>
+    </header>
+
+    <div class="skills-grid">
+      {groupedSkills.map((group) => (
+        <article class="skill-group-card glass-panel" aria-labelledby={`skill-group-${group.id}`}>
+          <div class="group-header">
+            <span class="group-tag text-mono">{group.tag}</span>
+            <span class="group-count text-mono">{group.items.length}</span>
+          </div>
+          <h3 id={`skill-group-${group.id}`} class="group-title">
+            {group.label}
+          </h3>
+          <div class="chip-cloud" role="list">
+            {group.items.map((skill) => (
+              <button
+                type="button"
+                role="listitem"
+                class="skill-chip"
+                style={`--level: ${skill.proficiency};`}
+                data-name={skill.name}
+                data-category={group.label}
+                data-level={String(skill.proficiency)}
+                data-proof={skill.proofText}
+                aria-label={`${skill.name} — ${skill.proficiency}% proficiency`}
+              >
+                <span class="skill-chip-label">{skill.name}</span>
+                <span class="skill-chip-bar" aria-hidden="true">
+                  <span class="skill-chip-fill"></span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <ReadinessMatrix />
+  </div>
+
+  <!-- Shared floating Proof Dialogue (positioned by skillsInteractive.ts) -->
+  <div
+    id="skill-proof-dialogue"
+    class="skill-proof-dialogue"
+    role="tooltip"
+    hidden
+    aria-live="polite"
+  >
+    <div class="proof-header">
+      <span id="proof-skill-name" class="proof-name"></span>
+      <span id="proof-skill-category" class="proof-category text-mono"></span>
+    </div>
+    <div class="proof-meter-row">
+      <div class="proof-meter-track" aria-hidden="true">
+        <div id="proof-skill-bar" class="proof-meter-fill"></div>
+      </div>
+      <span id="proof-skill-pct" class="proof-pct text-mono"></span>
+    </div>
+    <p id="proof-skill-text" class="proof-text"></p>
+  </div>
+</section>
+
+<script>
+  import { initSkillsInteractive } from "../../scripts/skillsInteractive";
+
+  let cleanupSkills: (() => void) | undefined;
+
+  const mountSkills = () => {
+    cleanupSkills?.();
+    cleanupSkills = initSkillsInteractive();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountSkills, { once: true });
+  } else {
+    mountSkills();
+  }
+</script>
+
+<style>
+  .skills-section {
+    position: relative;
+    padding: var(--section-gap) 0;
+  }
+
+  .section-header {
+    max-width: 720px;
+    margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .section-header .text-section {
+    margin-top: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .section-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .skills-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .skill-group-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-card, 18px);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    min-width: 0;
+  }
+
+  .skill-group-card:hover {
+    border-color: var(--border-cyan);
+    box-shadow: 0 12px 32px rgba(3, 5, 10, 0.55);
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .group-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+  }
+
+  .group-count {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(6, 13, 31, 0.7);
+  }
+
+  .group-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+  }
+
+  .chip-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.15rem;
+  }
+
+  .skill-chip {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.32rem;
+    padding: 0.45rem 0.72rem 0.4rem;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(6, 13, 31, 0.72);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .skill-chip:hover,
+  .skill-chip:focus-visible,
+  .skill-chip.is-active {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: rgba(18, 26, 46, 0.92);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  .skill-chip:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-cyan), 0 0 18px rgba(56, 189, 248, 0.25);
+  }
+
+  .skill-chip-label {
+    pointer-events: none;
+  }
+
+  .skill-chip-bar {
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .skill-chip-fill {
+    display: block;
+    height: 100%;
+    width: calc(var(--level, 0) * 1%);
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-electric));
+  }
+
+  /* Floating Glassmorphic Proof Dialogue */
+  .skill-proof-dialogue {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9500;
+    width: min(330px, calc(100vw - 24px));
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: rgba(8, 14, 28, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    box-shadow:
+      0 18px 42px rgba(2, 5, 12, 0.78),
+      0 0 26px rgba(56, 189, 248, 0.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .skill-proof-dialogue[hidden] {
+    display: none;
+  }
+
+  .proof-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .proof-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .proof-category {
+    font-size: 0.68rem;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .proof-meter-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .proof-meter-track {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+  }
+
+  .proof-meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .proof-pct {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    min-width: 2.5rem;
+    text-align: right;
+  }
+
+  .proof-text {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-group-card,
+    .skill-chip,
+    .skill-proof-dialogue,
+    .proof-meter-fill {
+      transition: none;
+    }
+
+    .skill-chip:hover,
+    .skill-chip:focus-visible,
+    .skill-chip.is-active {
+      transform: none;
+    }
+  }
+</style>
