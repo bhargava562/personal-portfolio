@@ -63,13 +63,9 @@ const groupedSkills = CATEGORY_GROUPS.map((group) => ({
 <section id="skills" class="skills-section" aria-labelledby="skills-heading">
   <div class="container">
     <header class="section-header">
-      <p class="eyebrow">04 // TECHNICAL ARSENAL &amp; READINESS</p>
       <h2 id="skills-heading" class="text-section">
-        Skills &amp; Engineering Depth
+        Skills
       </h2>
-      <p class="section-subtitle">
-        {allSkills.length} verified capabilities across Java backend services, relational data systems, frontend delivery, and agentic AI workflows. Select or hover any skill to inspect project-backed proof.
-      </p>
     </header>
 
     <div class="skills-grid">
@@ -152,6 +148,7 @@ const groupedSkills = CATEGORY_GROUPS.map((group) => ({
   .skills-section {
     position: relative;
     padding: var(--section-gap) 0;
+    overflow-x: clip;
   }
 
   .section-header {

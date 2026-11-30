@@ -8,7 +8,8 @@ function clamp(value: number, min: number, max: number): number {
 /**
  * Initializes interactive behaviors for `#skills`:
  * - Floating Proof Dialogue positioning with viewport collision flipping
- * - Bidirectional highlight sync between ReadinessMatrix radar vertices & challenge cards
+ * - Bidirectional highlight sync between ReadinessMatrix radar vertices & telemetry rows
+ * - Active Domain Focus Card + mini circular gauge updates
  * - Radar scroll-reveal observer respecting `prefers-reduced-motion: reduce`
  */
 export function initSkillsInteractive(): () => void {
@@ -48,12 +49,10 @@ export function initSkillsInteractive(): () => void {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    // Horizontal placement: center on chip, clamp within viewport margins
     const rawLeft = chipRect.left + chipRect.width / 2 - dlgRect.width / 2;
     const maxLeft = Math.max(VIEWPORT_MARGIN, vw - dlgRect.width - VIEWPORT_MARGIN);
     const left = clamp(rawLeft, VIEWPORT_MARGIN, maxLeft);
 
-    // Vertical placement: prefer above chip; flip below if insufficient top space
     const spaceAbove = chipRect.top - VIEWPORT_MARGIN;
     const spaceBelow = vh - chipRect.bottom - VIEWPORT_MARGIN;
     let top: number;
@@ -152,118 +151,116 @@ export function initSkillsInteractive(): () => void {
     });
   }
 
-  // 2. Bidirectional Highlight Sync (Radar <-> Company Challenge Cards)
+  // 2. Readiness Matrix Bidirectional Sync + Active Domain Focus Card
   const axisGroups = Array.from(
-    section.querySelectorAll<SVGGElement>(".radar-axis-group[data-domain-index]")
+    section.querySelectorAll<SVGGElement>(".radar-axis-group[data-axis-index]")
   );
-  const challengeCards = Array.from(
-    section.querySelectorAll<HTMLElement>(".challenge-card[data-domain-index]")
+  const readinessRows = Array.from(
+    section.querySelectorAll<HTMLButtonElement>(".readiness-row[data-axis-index]")
   );
+  const detailNameEl = document.getElementById("readiness-detail-name");
+  const detailTierEl = document.getElementById("readiness-detail-tier");
+  const detailTakeawayEl = document.getElementById("readiness-detail-takeaway");
+  const detailPillsEl = document.getElementById("readiness-detail-pills");
+  const detailScoreEl = document.getElementById("readiness-detail-score");
+  const gaugeArcEl = document.getElementById("readiness-gauge-arc") as SVGCircleElement | null;
 
-  let highlightedIndex: string | null = null;
-  let pinnedDomainIndex: string | null = null;
-
-  const setDomainHighlight = (index: string | null): void => {
-    highlightedIndex = index;
+  const setActiveAxis = (index: string): void => {
     for (const group of axisGroups) {
-      const match = index !== null && group.dataset.domainIndex === index;
-      group.classList.toggle("is-highlighted", match);
+      group.classList.toggle("is-highlighted", group.dataset.axisIndex === index);
     }
-    for (const card of challengeCards) {
-      const match = index !== null && card.dataset.domainIndex === index;
-      card.classList.toggle("is-highlighted", match);
+
+    let matchedRow: HTMLButtonElement | null = null;
+    for (const row of readinessRows) {
+      const isMatch = row.dataset.axisIndex === index;
+      row.classList.toggle("is-highlighted", isMatch);
+      if (isMatch) {
+        matchedRow = row;
+      }
+    }
+
+    if (!matchedRow) return;
+
+    const score = clamp(Number(matchedRow.dataset.score ?? "0") || 0, 0, 100);
+    const tone = matchedRow.dataset.tierTone ?? "cyan";
+
+    if (detailNameEl) {
+      detailNameEl.textContent = matchedRow.dataset.domain ?? "";
+    }
+    if (detailTierEl) {
+      detailTierEl.textContent = matchedRow.dataset.tier ?? "";
+      detailTierEl.className = `tier-badge tier-badge--${tone} text-mono`;
+    }
+    if (detailTakeawayEl) {
+      detailTakeawayEl.textContent = matchedRow.dataset.takeaway ?? "";
+    }
+    if (detailScoreEl) {
+      detailScoreEl.textContent = `${score}%`;
+    }
+    if (gaugeArcEl) {
+      const circ = Number(gaugeArcEl.dataset.circumference ?? "157.08") || 157.08;
+      const offset = circ * (1 - score / 100);
+      gaugeArcEl.style.strokeDashoffset = offset.toFixed(2);
+    }
+    if (detailPillsEl) {
+      const skills = (matchedRow.dataset.topSkills ?? "")
+        .split("|")
+        .filter((s) => s.length > 0);
+      const pillNodes = skills.map((label) => {
+        const span = document.createElement("span");
+        span.className = "backing-pill text-mono";
+        span.textContent = label;
+        return span;
+      });
+      detailPillsEl.replaceChildren(...pillNodes);
     }
   };
 
-  const bindDomainItem = (el: Element): void => {
-    const idx = el.getAttribute("data-domain-index");
+  if (readinessRows.length > 0) {
+    setActiveAxis("0");
+  }
+
+  const bindAxisElement = (el: Element): void => {
+    const idx = el.getAttribute("data-axis-index");
     if (idx === null) return;
 
-    const onEnter = () => {
-      if (pinnedDomainIndex === null) {
-        setDomainHighlight(idx);
-      }
-    };
-
-    const onLeave = () => {
-      if (pinnedDomainIndex === null && highlightedIndex === idx) {
-        setDomainHighlight(null);
-      }
-    };
-
-    const onFocus = () => {
-      setDomainHighlight(idx);
-    };
-
-    const onBlur = () => {
-      if (pinnedDomainIndex === null && highlightedIndex === idx) {
-        setDomainHighlight(null);
-      }
-    };
-
-    const onClick = (event: Event) => {
-      event.stopPropagation();
-      if (pinnedDomainIndex === idx) {
-        pinnedDomainIndex = null;
-        setDomainHighlight(null);
-      } else {
-        pinnedDomainIndex = idx;
-        setDomainHighlight(idx);
-      }
-    };
+    const activate = () => setActiveAxis(idx);
 
     const onKeyDown = (event: Event) => {
       const kbEvent = event as KeyboardEvent;
       if (kbEvent.key === "Enter" || kbEvent.key === " ") {
         kbEvent.preventDefault();
-        onClick(event);
+        activate();
       }
     };
 
-    el.addEventListener("mouseenter", onEnter);
-    el.addEventListener("mouseleave", onLeave);
-    el.addEventListener("focus", onFocus);
-    el.addEventListener("blur", onBlur);
-    el.addEventListener("click", onClick);
+    el.addEventListener("mouseenter", activate);
+    el.addEventListener("focus", activate);
+    el.addEventListener("click", activate);
     el.addEventListener("keydown", onKeyDown);
 
     cleanups.push(() => {
-      el.removeEventListener("mouseenter", onEnter);
-      el.removeEventListener("mouseleave", onLeave);
-      el.removeEventListener("focus", onFocus);
-      el.removeEventListener("blur", onBlur);
-      el.removeEventListener("click", onClick);
+      el.removeEventListener("mouseenter", activate);
+      el.removeEventListener("focus", activate);
+      el.removeEventListener("click", activate);
       el.removeEventListener("keydown", onKeyDown);
     });
   };
 
-  for (const group of axisGroups) bindDomainItem(group);
-  for (const card of challengeCards) bindDomainItem(card);
+  for (const group of axisGroups) bindAxisElement(group);
+  for (const row of readinessRows) bindAxisElement(row);
 
-  // 3. Global dismiss & scroll/resize repositioning
+  // 3. Global dismiss & scroll/resize repositioning for Proof Dialogue
   const onDocumentClick = (event: MouseEvent): void => {
     const target = event.target as Node | null;
     if (pinnedChip && target && !pinnedChip.contains(target)) {
       hideDialogue(true);
-    }
-    if (pinnedDomainIndex !== null) {
-      const insideDomain =
-        target instanceof Element &&
-        Boolean(target.closest(".radar-axis-group[data-domain-index], .challenge-card[data-domain-index]"));
-      if (!insideDomain) {
-        pinnedDomainIndex = null;
-        setDomainHighlight(null);
-      }
     }
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "Escape") {
       hideDialogue(true);
-      if (pinnedDomainIndex !== null || highlightedIndex !== null) {
-        pinnedDomainIndex = null;
-        setDomainHighlight(null);
-      }
     }
   };
 
@@ -331,6 +328,5 @@ export function initSkillsInteractive(): () => void {
     window.removeEventListener("resize", onViewportMove);
 
     hideDialogue(true);
-    setDomainHighlight(null);
   };
 }

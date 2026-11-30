@@ -133,6 +133,8 @@ export const SnapshotProjectSchema = z
     slug: NonEmptyL0StringSchema,
     title: NonEmptyL0StringSchema,
     problemStatement: NonEmptyL0StringSchema,
+    summary: NonEmptyL0StringSchema,
+    markerLabel: NonEmptyL0StringSchema.nullable(),
     solutionSummary: NonEmptyL0StringSchema,
     impactSummary: NonEmptyL0StringSchema,
     lessonsLearned: NonEmptyL0StringSchema,
@@ -144,6 +146,7 @@ export const SnapshotProjectSchema = z
   })
   .strict();
 export type SnapshotProject = z.infer<typeof SnapshotProjectSchema>;
+export type PortfolioProject = SnapshotProject;
 
 export const SnapshotAchievementSchema = z
   .object({

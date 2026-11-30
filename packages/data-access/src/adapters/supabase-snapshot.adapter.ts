@@ -74,6 +74,8 @@ interface ProjectRow {
   id: string;
   slug: string;
   title: string;
+  summary: string;
+  marker_label: string | null;
   problem_statement: string;
   solution_summary: string;
   impact_summary: string;
@@ -233,7 +235,7 @@ export class SupabaseSnapshotAdapter implements PortfolioSnapshotSource {
       this.client
         .from("projects")
         .select(
-          "id, slug, title, problem_statement, solution_summary, impact_summary, lessons_learned, tech_stack, live_url, github_url, video_url, display_order",
+          "id, slug, title, summary, marker_label, problem_statement, solution_summary, impact_summary, lessons_learned, tech_stack, live_url, github_url, video_url, display_order",
         )
         .eq("profile_id", profileId)
         .returns<ProjectRow[]>(),
@@ -323,6 +325,8 @@ export class SupabaseSnapshotAdapter implements PortfolioSnapshotSource {
       id: row.id,
       slug: row.slug,
       title: row.title,
+      summary: row.summary,
+      markerLabel: row.marker_label,
       problemStatement: row.problem_statement,
       solutionSummary: row.solution_summary,
       impactSummary: row.impact_summary,

@@ -12,15 +12,14 @@ import SpatialHero from "../components/sections/SpatialHero.astro";
 import ExperienceTimeline from "../components/sections/ExperienceTimeline.astro";
 import ProjectsCarousel from "../components/sections/ProjectsCarousel.astro";
 import SkillsShowcase from "../components/sections/SkillsShowcase.astro";
+import SocialWallet from "../components/sections/SocialWallet.astro";
+import AchievementsVault from "../components/sections/AchievementsVault.astro";
+import PublicationDossier from "../components/sections/PublicationDossier.astro";
+import VolunteeringSection from "../components/sections/VolunteeringSection.astro";
+import ContactBeacon from "../components/sections/ContactBeacon.astro";
 import portfolioData from "../data/portfolio.json";
 
 const { profile } = portfolioData;
-
-const stubSections = [
-  { id: "achievements", index: "05", title: "Achievements" },
-  { id: "publications", index: "06", title: "Publications" },
-  { id: "contact", index: "07", title: "Contact" },
-];
 ---
 
 <!doctype html>
@@ -61,63 +60,44 @@ const stubSections = [
 
       <SkillsShowcase />
 
-      <div class="container stub-stack">
-        {stubSections.map((section) => (
-          <section id={section.id} class="stub-section glass-panel" aria-labelledby={`stub-${section.id}`}>
-            <p class="eyebrow">
-              {section.index} / PHASE 3 PREVIEW
-            </p>
-            <h2 id={`stub-${section.id}`} class="text-title stub-title">
-              {section.title}
-            </h2>
-            <p class="stub-copy">
-              Anchor target <code>#{section.id}</code> ready for {profile.fullName}'s upcoming section rollout.
-            </p>
-          </section>
-        ))}
-      </div>
+      <SocialWallet />
+
+      <AchievementsVault />
+
+      <PublicationDossier />
+
+      <VolunteeringSection />
+
+      <ContactBeacon />
     </main>
 
     <div id="custom-cursor" class="custom-cursor" aria-hidden="true"></div>
 
     <script>
       import { initCustomCursor } from "../scripts/customCursor";
+      import { initSocialWallet } from "../scripts/socialWallet";
+      import { initPhase3Interactive } from "../scripts/phase3Interactive";
 
       let cleanupCursor: (() => void) | undefined;
+      let cleanupWallet: (() => void) | undefined;
+      let cleanupPhase3: (() => void) | undefined;
 
-      const mountCursor = () => {
+      const mountPageScripts = () => {
         cleanupCursor?.();
         cleanupCursor = initCustomCursor();
+
+        cleanupWallet?.();
+        cleanupWallet = initSocialWallet();
+
+        cleanupPhase3?.();
+        cleanupPhase3 = initPhase3Interactive();
       };
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", mountCursor, { once: true });
+        document.addEventListener("DOMContentLoaded", mountPageScripts, { once: true });
       } else {
-        mountCursor();
+        mountPageScripts();
       }
     </script>
   </body>
 </html>
-
-<style>
-  .stub-stack {
-    display: grid;
-    gap: 1.5rem;
-    padding-top: 2rem;
-    padding-bottom: 5rem;
-  }
-
-  .stub-section {
-    padding: 2rem;
-    border-radius: 16px;
-  }
-
-  .stub-title {
-    margin-top: 0.75rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .stub-copy {
-    color: var(--text-secondary, #A1A8B3);
-  }
-</style>

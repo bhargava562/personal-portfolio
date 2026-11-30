@@ -1,0 +1,316 @@
+---
+import portfolioData from "../../data/portfolio.json";
+import { sanitizeUrl } from "../../utils/security";
+
+const { profile } = portfolioData;
+
+const safeMailto = sanitizeUrl(`mailto:${profile.email}`);
+const safeResume = sanitizeUrl(profile.resumeUrl || "/resume") ?? "/resume";
+---
+
+<section id="contact" class="contact-section" aria-labelledby="contact-heading">
+  <div class="abyssal-horizon" aria-hidden="true">
+    <div class="abyssal-arc"></div>
+    <span class="meta-label abyssal-core-tag">ABYSSAL CORE</span>
+  </div>
+
+  <div class="container contact-container">
+    <div class="section-header">
+      <p class="eyebrow">09 // CONTACT</p>
+      <h2 id="contact-heading" class="text-section section-title">
+        Signal &amp; Direct Contact
+      </h2>
+    </div>
+
+    <!-- Top Console: Opportunities Seeking + Email Command Bar -->
+    <div class="contact-console glass-panel">
+      <div class="console-top">
+        <div class="console-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="meta-label console-tag">DIRECT CHANNEL</span>
+        </div>
+        <p class="console-seeking">{profile.opportunitiesSeeking}</p>
+      </div>
+
+      <div class="email-command-bar">
+        <div class="email-readout">
+          <span class="meta-label email-prefix">MAILTO //</span>
+          <span class="email-address">{profile.email}</span>
+        </div>
+
+        <div class="console-actions">
+          <button
+            type="button"
+            class="console-btn console-btn--copy"
+            data-copy-text={profile.email}
+            data-copy-label="Copy Email"
+          >
+            Copy Email
+          </button>
+
+          {safeMailto && (
+            <a href={safeMailto} class="console-btn console-btn--primary">
+              <span>Send Email</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+
+          <a href={safeResume} class="console-btn console-btn--secondary">
+            <span>View Resume</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Engineering Footer -->
+    <footer class="engineering-footer">
+      <div class="footer-meta">
+        <span class="meta-label footer-item">{profile.location}</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <span class="meta-label footer-item">Astro &middot; Hono &middot; Supabase</span>
+      </div>
+
+      <a href="#profile" class="return-surface-link">
+        <span>Return to Surface</span>
+        <span aria-hidden="true">↑</span>
+      </a>
+    </footer>
+  </div>
+</section>
+
+<style>
+  .contact-section {
+    position: relative;
+    padding-top: var(--section-gap, clamp(5rem, 10vw, 8.5rem));
+    padding-bottom: 3rem;
+    overflow-x: clip;
+  }
+
+  /* Inverted Luminous Abyssal Horizon Glow */
+  .abyssal-horizon {
+    position: relative;
+    width: 100%;
+    height: 72px;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .abyssal-arc {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: min(1160px, 130vw);
+    height: 180px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border-top: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow:
+      0 -20px 60px -18px rgba(56, 189, 248, 0.25),
+      0 -8px 28px -12px rgba(245, 158, 11, 0.16);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 70%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 70%);
+  }
+
+  .abyssal-core-tag {
+    position: relative;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: rgba(3, 5, 10, 0.92);
+    color: var(--accent-cyan, #38bdf8);
+    letter-spacing: 0.16em;
+  }
+
+  .contact-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .section-title {
+    margin-top: 0.625rem;
+  }
+
+  /* Top Console */
+  .contact-console {
+    padding: clamp(1.375rem, 3vw, 2.25rem);
+    border-radius: var(--radius-card, 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
+    box-shadow: 0 22px 54px -26px rgba(56, 189, 248, 0.24);
+  }
+
+  .console-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .console-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald, #10b981);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
+  }
+
+  .console-tag {
+    color: #6ee7b7;
+    letter-spacing: 0.12em;
+  }
+
+  .console-seeking {
+    max-width: 68ch;
+    color: var(--text-primary, #f8fafc);
+    font-size: clamp(1rem, 1.25vw, 1.1875rem);
+    line-height: 1.6;
+  }
+
+  .email-command-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(3, 5, 10, 0.72);
+  }
+
+  .email-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .email-prefix {
+    color: var(--accent-cyan, #38bdf8);
+  }
+
+  .email-address {
+    font-family: var(--font-mono);
+    font-size: clamp(0.8125rem, 1vw, 0.9375rem);
+    color: var(--text-primary, #f8fafc);
+    word-break: break-all;
+  }
+
+  .console-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .console-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .console-btn--copy {
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(12, 18, 32, 0.85);
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .console-btn--copy:hover {
+    border-color: var(--accent-cyan, #38bdf8);
+  }
+
+  .console-btn--primary {
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .console-btn--primary:hover {
+    border-color: var(--accent-cyan, #38bdf8);
+    background: rgba(56, 189, 248, 0.24);
+  }
+
+  .console-btn--secondary {
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: transparent;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .console-btn--secondary:hover {
+    border-color: var(--border-visible, rgba(148, 163, 184, 0.28));
+    color: var(--text-primary, #f8fafc);
+  }
+
+  /* Minimal Engineering Footer */
+  .engineering-footer {
+    margin-top: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .footer-item {
+    color: var(--text-muted, #64748b);
+  }
+
+  .footer-sep {
+    color: var(--text-muted, #64748b);
+  }
+
+  .return-surface-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(12, 18, 32, 0.65);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary, #94a3b8);
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .return-surface-link:hover {
+    border-color: var(--accent-cyan, #38bdf8);
+    color: var(--text-primary, #f8fafc);
+  }
+</style>

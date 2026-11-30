@@ -1,0 +1,532 @@
+---
+import portfolioData from "../../data/portfolio.json";
+import { sanitizeUrl } from "../../utils/security";
+
+interface AchievementItem {
+  id: string;
+  title: string;
+  organizer: string;
+  summary: string;
+  achievedDate: string | null;
+  proofUrl: string | null;
+  displayOrder: number;
+}
+
+const achievements = portfolioData.achievements as AchievementItem[];
+const total = achievements.length;
+const totalLabel = String(total).padStart(2, "0");
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatAchievementDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return dateFormatter.format(parsed);
+}
+
+const CARD_THEMES = [
+  {
+    name: "amber",
+    accent: "#f59e0b",
+    border: "rgba(245, 158, 11, 0.45)",
+    glow: "rgba(245, 158, 11, 0.18)",
+    wash: "rgba(245, 158, 11, 0.14)",
+  },
+  {
+    name: "cyan",
+    accent: "#38bdf8",
+    border: "rgba(56, 189, 248, 0.45)",
+    glow: "rgba(56, 189, 248, 0.18)",
+    wash: "rgba(56, 189, 248, 0.14)",
+  },
+  {
+    name: "violet",
+    accent: "#818cf8",
+    border: "rgba(129, 140, 248, 0.45)",
+    glow: "rgba(129, 140, 248, 0.18)",
+    wash: "rgba(129, 140, 248, 0.14)",
+  },
+  {
+    name: "emerald",
+    accent: "#10b981",
+    border: "rgba(16, 185, 129, 0.45)",
+    glow: "rgba(16, 185, 129, 0.18)",
+    wash: "rgba(16, 185, 129, 0.14)",
+  },
+  {
+    name: "rose",
+    accent: "#fb7185",
+    border: "rgba(251, 113, 133, 0.45)",
+    glow: "rgba(251, 113, 133, 0.18)",
+    wash: "rgba(251, 113, 133, 0.14)",
+  },
+  {
+    name: "sapphire",
+    accent: "#60a5fa",
+    border: "rgba(96, 165, 250, 0.45)",
+    glow: "rgba(96, 165, 250, 0.18)",
+    wash: "rgba(96, 165, 250, 0.14)",
+  },
+  {
+    name: "teal",
+    accent: "#2dd4bf",
+    border: "rgba(45, 212, 191, 0.45)",
+    glow: "rgba(45, 212, 191, 0.18)",
+    wash: "rgba(45, 212, 191, 0.14)",
+  },
+  {
+    name: "orange",
+    accent: "#fb923c",
+    border: "rgba(251, 146, 60, 0.45)",
+    glow: "rgba(251, 146, 60, 0.18)",
+    wash: "rgba(251, 146, 60, 0.14)",
+  },
+] as const;
+---
+
+<section id="achievements" class="achievements-section" aria-labelledby="achievements-heading">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">06 // ACHIEVEMENTS</p>
+      <h2 id="achievements-heading" class="text-section">
+        Recognition &amp; Competitive Signal
+      </h2>
+      <p class="section-subtitle">
+        Hackathon podiums, global algorithmic rankings, and national finalist selections across {total} verified milestones.
+      </p>
+    </header>
+
+    <div
+      class="deck-shell"
+      data-achievements-deck
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Achievements flashcard deck"
+    >
+      <button
+        type="button"
+        class="deck-arrow deck-arrow--prev"
+        data-deck-prev
+        aria-label="Previous achievement"
+      >
+        ←
+      </button>
+
+      <div class="deck-stage" data-deck-stage>
+        {achievements.map((item, idx) => {
+          const theme = CARD_THEMES[idx % CARD_THEMES.length];
+          const indexLabel = String(idx + 1).padStart(2, "0");
+          const formattedDate = formatAchievementDate(item.achievedDate);
+          const safeProof = sanitizeUrl(item.proofUrl);
+          const stateClass =
+            idx === 0
+              ? "is-active"
+              : idx === 1
+                ? "is-next"
+                : idx === total - 1 && total > 2
+                  ? "is-prev"
+                  : "is-hidden";
+
+          return (
+            <article
+              class={`flashcard ${stateClass}`}
+              data-deck-card
+              data-index={String(idx)}
+              aria-hidden={idx === 0 ? "false" : "true"}
+              style={`--card-accent: ${theme.accent}; --card-border: ${theme.border}; --card-glow: ${theme.glow}; --card-wash: ${theme.wash};`}
+            >
+              <div class="flashcard-wash" aria-hidden="true"></div>
+              <div class="flashcard-top">
+                <span class="flashcard-pill text-mono">
+                  {indexLabel} / {totalLabel}
+                </span>
+                {formattedDate && (
+                  <span class="flashcard-date text-mono">{formattedDate}</span>
+                )}
+              </div>
+
+              <div class="flashcard-body">
+                <p class="flashcard-org text-mono">{item.organizer}</p>
+                <h3 class="flashcard-title">{item.title}</h3>
+                <p class="flashcard-summary">{item.summary}</p>
+              </div>
+
+              {safeProof && (
+                <div class="flashcard-footer">
+                  <a
+                    href={safeProof}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flashcard-proof-btn text-mono"
+                  >
+                    View Proof ↗
+                  </a>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        class="deck-arrow deck-arrow--next"
+        data-deck-next
+        aria-label="Next achievement"
+      >
+        →
+      </button>
+    </div>
+
+    <div class="deck-controls">
+      <button
+        type="button"
+        class="deck-arrow-mobile"
+        data-deck-prev
+        aria-label="Previous achievement"
+      >
+        ←
+      </button>
+
+      <div class="deck-dots" role="tablist" aria-label="Select achievement card">
+        {achievements.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class={`deck-dot ${idx === 0 ? "is-active" : ""}`}
+            data-deck-dot
+            data-index={String(idx)}
+            aria-selected={idx === 0 ? "true" : "false"}
+            aria-label={`Achievement ${idx + 1}: ${item.title}`}
+          ></button>
+        ))}
+      </div>
+
+      <span class="deck-counter text-mono" data-deck-counter aria-live="polite">
+        01 / {totalLabel}
+      </span>
+
+      <button
+        type="button"
+        class="deck-arrow-mobile"
+        data-deck-next
+        aria-label="Next achievement"
+      >
+        →
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .achievements-section {
+    position: relative;
+    padding: var(--section-gap) 0;
+    overflow-x: clip;
+  }
+
+  .section-header {
+    max-width: 720px;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .section-header .text-section {
+    margin-top: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .section-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .deck-shell {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    outline: none;
+  }
+
+  @media (max-width: 767px) {
+    .deck-shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .deck-arrow {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: rgba(11, 17, 30, 0.82);
+    color: var(--text-primary);
+    font-size: 1.15rem;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .deck-arrow:hover,
+  .deck-arrow:focus-visible {
+    border-color: var(--accent-cyan);
+    background: rgba(18, 26, 46, 0.95);
+    transform: scale(1.06);
+    outline: none;
+  }
+
+  @media (max-width: 767px) {
+    .deck-arrow {
+      display: none;
+    }
+  }
+
+  .deck-stage {
+    position: relative;
+    min-height: 310px;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem 0;
+    touch-action: pan-y;
+  }
+
+  .flashcard {
+    grid-area: 1 / 1;
+    position: relative;
+    width: min(100%, 640px);
+    min-height: 270px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: clamp(1.4rem, 3vw, 2rem);
+    border-radius: 20px;
+    background: rgba(11, 17, 30, 0.92);
+    border: 1px solid var(--card-border, var(--border-cyan));
+    box-shadow:
+      0 18px 46px rgba(2, 5, 12, 0.72),
+      0 0 32px var(--card-glow, rgba(56, 189, 248, 0.16));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.36s ease;
+    will-change: transform, opacity;
+  }
+
+  .flashcard-wash {
+    position: absolute;
+    top: -40%;
+    right: -25%;
+    width: 70%;
+    height: 90%;
+    background: radial-gradient(circle, var(--card-wash, rgba(56, 189, 248, 0.14)) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .flashcard.is-active {
+    z-index: 3;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    pointer-events: auto;
+  }
+
+  .flashcard.is-prev {
+    z-index: 2;
+    opacity: 0.35;
+    transform: translate3d(-4%, 6px, 0) rotate(-3.5deg) scale(0.95);
+    pointer-events: none;
+  }
+
+  .flashcard.is-next {
+    z-index: 1;
+    opacity: 0.35;
+    transform: translate3d(4%, 6px, 0) rotate(3.5deg) scale(0.95);
+    pointer-events: none;
+  }
+
+  .flashcard.is-hidden {
+    z-index: 0;
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.9);
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    .flashcard.is-prev {
+      transform: translate3d(-2%, 6px, 0) rotate(-2deg) scale(0.96);
+    }
+
+    .flashcard.is-next {
+      transform: translate3d(2%, 6px, 0) rotate(2deg) scale(0.96);
+    }
+  }
+
+  .flashcard-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .flashcard-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--card-accent, var(--accent-cyan));
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    background: var(--card-wash, rgba(56, 189, 248, 0.12));
+    border: 1px solid var(--card-border, var(--border-cyan));
+  }
+
+  .flashcard-date {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+
+  .flashcard-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .flashcard-org {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--card-accent, var(--accent-cyan));
+    letter-spacing: 0.04em;
+  }
+
+  .flashcard-title {
+    font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+
+  .flashcard-summary {
+    margin: 0.25rem 0 0;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .flashcard-footer {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .flashcard-proof-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--card-border, var(--border-cyan));
+    background: var(--card-wash, rgba(56, 189, 248, 0.12));
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .flashcard-proof-btn:hover {
+    background: var(--card-glow, rgba(56, 189, 248, 0.24));
+  }
+
+  /* Bottom Controls */
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .deck-arrow-mobile {
+    appearance: none;
+    -webkit-appearance: none;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: rgba(11, 17, 30, 0.85);
+    color: var(--text-primary);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 767px) {
+    .deck-arrow-mobile {
+      display: inline-flex;
+    }
+  }
+
+  .deck-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .deck-dot {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(148, 163, 184, 0.22);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .deck-dot.is-active {
+    width: 26px;
+    background: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+  }
+
+  .deck-dot:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+  }
+
+  .deck-counter {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    min-width: 4.5ch;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flashcard,
+    .deck-arrow,
+    .deck-dot,
+    .flashcard-proof-btn {
+      transition: none;
+    }
+  }
+</style>

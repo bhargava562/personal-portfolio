@@ -2,259 +2,206 @@
 import portfolioData from "../../data/portfolio.json";
 import { sanitizeUrl } from "../../utils/security";
 
-const projects = portfolioData.projects;
-const githubProfile = portfolioData.socialProfiles.find(
-  (s) => s.platform.toLowerCase() === "github"
-);
-const githubProfileUrl = sanitizeUrl(githubProfile?.profileUrl) ?? "https://github.com/bhargava562";
+type ProjectRecord = (typeof portfolioData.projects)[number] & {
+  screenshotUrl?: string | null;
+  imageUrl?: string | null;
+};
 
-const orbitStates = [
-  { label: "LIVE", tone: "emerald" },
-  { label: "THROTTLED", tone: "amber" },
-  { label: "RESTING", tone: "cyan" },
-  { label: "REVOKED", tone: "muted" },
-];
-
-const blocksafeStages = [
-  { label: "Classifier", role: "Intent Scan" },
-  { label: "Router", role: "Risk Triage" },
-  { label: "Honeypot", role: "Safe Trap" },
-];
+const projects: ProjectRecord[] = portfolioData.projects;
+const totalProjects = String(projects.length).padStart(2, "0");
 ---
 
 <section id="projects" class="projects-section" aria-labelledby="projects-heading">
   <div class="container">
     <div class="section-header">
-      <div>
-        <p class="eyebrow">03 / SELECTED SYSTEMS</p>
-        <h2 id="projects-heading" class="text-section section-title">
-          Flagship Engineering Work
-        </h2>
-        <p class="section-subtitle">
-          Production-minded backend platforms and multi-agent architectures built with explicit tradeoffs.
-        </p>
+      <h2 id="projects-heading" class="text-section section-title">
+        Projects
+      </h2>
+    </div>
+
+    <div
+      class="carousel-shell"
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Projects showcase"
+    >
+      <div class="carousel-viewport">
+        <div id="projects-track" class="carousel-track">
+          {projects.map((project, index) => {
+            const safeGithub = sanitizeUrl(project.githubUrl);
+            const safeLive = sanitizeUrl(project.liveUrl);
+            const safeVideo = sanitizeUrl(project.videoUrl);
+            const safeMedia = sanitizeUrl(project.screenshotUrl ?? project.imageUrl);
+            const slideNum = String(index + 1).padStart(2, "0");
+            const drawerId = `case-details-${project.id}`;
+
+            const bentoItems = [
+              { code: "01 / PROBLEM", tone: "problem", text: project.problemStatement },
+              { code: "02 / SOLUTION", tone: "solution", text: project.solutionSummary },
+              { code: "03 / IMPACT", tone: "impact", text: project.impactSummary },
+              { code: "04 / TAKEAWAY", tone: "takeaway", text: project.lessonsLearned },
+            ];
+
+            return (
+              <article
+                class={`project-slide glass-panel${index === 0 ? " is-active" : ""}`}
+                aria-hidden={index === 0 ? "false" : "true"}
+              >
+                <div class="project-split">
+                  <!-- Media Column (5 cols): 16:10 Frame -->
+                  <div class="project-media-col">
+                    <div class="project-media-frame">
+                      {safeMedia ? (
+                        <img
+                          src={safeMedia}
+                          alt={project.title}
+                          loading="lazy"
+                          decoding="async"
+                          class="project-screenshot"
+                        />
+                      ) : (
+                        <div class="project-media-placeholder" aria-hidden="true">
+                          <div class="placeholder-grid-sheen"></div>
+                          <span class="placeholder-index">{slideNum} // PREVIEW</span>
+                          <span class="meta-label placeholder-label">SYSTEM ARCHITECTURE</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <!-- Content Column (7 cols): Marker Badge, Title, Summary, Tech Stack, Action Links & Toggle -->
+                  <div class="project-content-col">
+                    <div class="project-meta-row">
+                      <span class="meta-label project-index">{slideNum} / {totalProjects}</span>
+                      {project.markerLabel && (
+                        <span class="marker-badge">
+                          <span class="marker-dot" aria-hidden="true"></span>
+                          <span>{project.markerLabel}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 class="text-title project-title">{project.title}</h3>
+
+                    <p class="project-summary">{project.summary}</p>
+
+                    <ul class="tech-list" aria-label="Technology stack">
+                      {project.techStack.map((tech) => (
+                        <li class="tech-tag">{tech}</li>
+                      ))}
+                    </ul>
+
+                    <div class="project-actions-row">
+                      <div class="project-links">
+                        {safeGithub && (
+                          <a
+                            href={safeGithub}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="project-link project-link--primary"
+                          >
+                            <span>GitHub</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                        {safeLive && (
+                          <a
+                            href={safeLive}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="project-link"
+                          >
+                            <span>Live Demo</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                        {safeVideo && (
+                          <a
+                            href={safeVideo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="project-link"
+                          >
+                            <span>Video</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        class="case-toggle-btn"
+                        data-case-toggle
+                        aria-expanded="false"
+                        aria-controls={drawerId}
+                      >
+                        <span>View Case Study Details</span>
+                        <span class="case-toggle-arrow" aria-hidden="true">↓</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Expandable 2x2 Architectural Case-Study Bento Grid -->
+                <div id={drawerId} class="case-drawer">
+                  <div class="case-drawer-inner">
+                    <div class="bento-grid">
+                      {bentoItems.map((item) => (
+                        <div class={`bento-card bento-card--${item.tone}`}>
+                          <span class="meta-label bento-label">{item.code}</span>
+                          <p class="bento-text">{item.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
-      <div class="carousel-controls" aria-label="Project carousel controls">
+      <!-- Controls: Side Arrows on Desktop (>= 1024px), Bottom Bar on < 1024px -->
+      <div class="carousel-controls" aria-label="Project carousel navigation">
         <button
           type="button"
-          class="carousel-btn"
+          class="carousel-btn carousel-btn--prev"
           data-carousel-prev
           aria-label="Previous project"
         >
           <span aria-hidden="true">←</span>
         </button>
 
-        <div class="carousel-dots" role="tablist" aria-label="Project slides">
-          {projects.map((project, index) => (
-            <button
-              type="button"
-              class={`carousel-dot${index === 0 ? " is-active" : ""}`}
-              data-carousel-dot={index}
-              role="tab"
-              aria-selected={index === 0 ? "true" : "false"}
-              aria-label={`Show ${project.title}`}
-            >
-              <span class="carousel-dot-bar" aria-hidden="true"></span>
-            </button>
-          ))}
-          <button
-            type="button"
-            class="carousel-dot"
-            data-carousel-dot={projects.length}
-            role="tab"
-            aria-selected="false"
-            aria-label="Show Explore More Systems on GitHub"
-          >
-            <span class="carousel-dot-bar" aria-hidden="true"></span>
-          </button>
+        <div class="carousel-status">
+          <span id="projects-counter" class="meta-label projects-counter" aria-live="polite">
+            01 / {totalProjects}
+          </span>
+
+          <div class="carousel-dots" aria-label="Project slide indicators">
+            {projects.map((project, index) => (
+              <button
+                type="button"
+                class={`carousel-dot${index === 0 ? " is-active" : ""}`}
+                data-carousel-dot={index}
+                aria-current={index === 0 ? "true" : "false"}
+                aria-label={`Show ${project.title}`}
+              >
+                <span class="carousel-dot-bar" aria-hidden="true"></span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <button
           type="button"
-          class="carousel-btn"
+          class="carousel-btn carousel-btn--next"
           data-carousel-next
           aria-label="Next project"
         >
           <span aria-hidden="true">→</span>
         </button>
       </div>
-    </div>
-
-    <div
-      id="projects-track"
-      class="carousel-track"
-      tabindex="0"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Flagship projects"
-    >
-      {projects.map((project, index) => {
-        const safeGithub = sanitizeUrl(project.githubUrl);
-        const safeLive = sanitizeUrl(project.liveUrl);
-        const safeVideo = sanitizeUrl(project.videoUrl);
-        const isOrbit = project.slug === "orbit";
-
-        const tabs = [
-          { key: "problem", label: "Problem", content: project.problemStatement },
-          { key: "solution", label: "Solution", content: project.solutionSummary },
-          { key: "impact", label: "Impact", content: project.impactSummary },
-          { key: "lessons", label: "Lessons", content: project.lessonsLearned },
-        ];
-
-        return (
-          <article class={`project-slide glass-panel project-card${index === 0 ? " is-active" : ""}`}>
-            <!-- Top/Left Schematic -->
-            <div class="project-schematic" aria-hidden="true">
-              <div class="schematic-header">
-                <span class="meta-label schematic-tag">
-                  {isOrbit ? "CREDENTIAL FAILOVER LOOP" : "MULTI-AGENT PIPELINE"}
-                </span>
-                {isOrbit ? (
-                  <span class="schematic-badge schematic-badge--cyan">ADR-SCOPED MVP</span>
-                ) : (
-                  <span class="schematic-badge schematic-badge--emerald">&lt;2s Latency</span>
-                )}
-              </div>
-
-              {isOrbit ? (
-                <div class="orbit-schematic">
-                  <div class="state-loop">
-                    {orbitStates.map((state, sIdx) => (
-                      <div class={`state-node state-node--${state.tone}`} style={`--step: ${sIdx};`}>
-                        <span class="state-dot"></span>
-                        <span class="state-name">{state.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <svg class="schematic-flow-svg" viewBox="0 0 360 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="16" y1="14" x2="344" y2="14" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5" stroke-dasharray="4 6" />
-                    <circle class="flow-pulse" cx="16" cy="14" r="3.5" fill="#38bdf8" />
-                  </svg>
-                </div>
-              ) : (
-                <div class="blocksafe-schematic">
-                  <div class="pipeline-row">
-                    {blocksafeStages.map((stage, sIdx) => (
-                      <div class="pipeline-step">
-                        <div class="pipeline-node" style={`--step: ${sIdx};`}>
-                          <span class="pipeline-title">{stage.label}</span>
-                          <span class="pipeline-sub">{stage.role}</span>
-                        </div>
-                        {sIdx < blocksafeStages.length - 1 && (
-                          <span class="pipeline-arrow">→</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <!-- Bottom/Right Case Study -->
-            <div class="project-body">
-              <div class="project-title-row">
-                <span class="meta-label project-index">0{index + 1}</span>
-                <h3 class="text-title project-title">{project.title}</h3>
-              </div>
-
-              <div class="case-tabs" role="tablist" aria-label={`${project.title} case study`} data-project-tabs>
-                {tabs.map((tab, tIdx) => (
-                  <button
-                    type="button"
-                    id={`tab-${project.slug}-${tab.key}`}
-                    class={`case-tab${tIdx === 0 ? " is-active" : ""}`}
-                    role="tab"
-                    aria-selected={tIdx === 0 ? "true" : "false"}
-                    aria-controls={`panel-${project.slug}-${tab.key}`}
-                    tabindex={tIdx === 0 ? 0 : -1}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <div class="case-panels">
-                {tabs.map((tab, tIdx) => (
-                  <div
-                    id={`panel-${project.slug}-${tab.key}`}
-                    class="case-panel"
-                    role="tabpanel"
-                    aria-labelledby={`tab-${project.slug}-${tab.key}`}
-                    hidden={tIdx !== 0}
-                  >
-                    <p>{tab.content}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div class="project-footer">
-                <ul class="tech-list" aria-label="Technology stack">
-                  {project.techStack.map((tech) => (
-                    <li class="tech-tag">{tech}</li>
-                  ))}
-                </ul>
-
-                <div class="project-links">
-                  {safeGithub && (
-                    <a
-                      href={safeGithub}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="project-link project-link--primary"
-                    >
-                      <span>GitHub</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                  {safeLive && (
-                    <a
-                      href={safeLive}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="project-link"
-                    >
-                      <span>Live</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                  {safeVideo && (
-                    <a
-                      href={safeVideo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="project-link"
-                    >
-                      <span>Video</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-
-      <!-- 3rd End-Tile: Explore More Systems on GitHub -->
-      <article class="project-slide glass-panel project-end-tile">
-        <div class="end-tile-inner">
-          <p class="eyebrow">03 / OPEN SOURCE ARCHIVE</p>
-          <h3 class="text-title end-tile-title">Explore More Systems on GitHub</h3>
-          <p class="end-tile-copy">
-            Browse additional Java Spring Boot services, backend APIs, competitive programming solutions, and architectural experiments.
-          </p>
-          <a
-            href={githubProfileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="project-link project-link--primary end-tile-cta"
-          >
-            <span>Open GitHub Profile</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </article>
     </div>
   </div>
 </section>
@@ -279,15 +226,11 @@ const blocksafeStages = [
 <style>
   .projects-section {
     padding-block: var(--section-gap, clamp(5rem, 10vw, 8.5rem));
+    overflow-x: clip;
   }
 
   .section-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2.25rem;
   }
 
   .section-title {
@@ -300,32 +243,369 @@ const blocksafeStages = [
     color: var(--text-secondary, #94a3b8);
   }
 
+  .carousel-shell {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .carousel-viewport {
+    overflow: hidden;
+    width: 100%;
+    border-radius: var(--radius-card, 18px);
+  }
+
+  .carousel-track {
+    display: flex;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .project-slide {
+    flex: 0 0 100%;
+    min-width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--radius-card, 18px);
+    padding: clamp(1.25rem, 2.8vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    align-items: center;
+  }
+
+  /* 5-col Media Column */
+  .project-media-col {
+    min-width: 0;
+  }
+
+  .project-media-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: linear-gradient(155deg, rgba(12, 18, 32, 0.92), rgba(3, 5, 10, 0.96));
+  }
+
+  .project-screenshot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .project-media-placeholder {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.12), transparent 62%),
+      radial-gradient(circle at 80% 80%, rgba(129, 140, 248, 0.08), transparent 55%);
+  }
+
+  .placeholder-grid-sheen {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85), transparent 80%);
+    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85), transparent 80%);
+    pointer-events: none;
+  }
+
+  .placeholder-index {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: rgba(248, 250, 252, 0.35);
+  }
+
+  .placeholder-label {
+    position: relative;
+    color: var(--text-muted, #64748b);
+    letter-spacing: 0.14em;
+    text-align: center;
+  }
+
+  /* 7-col Content Column */
+  .project-content-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .project-index {
+    color: var(--accent-cyan, #38bdf8);
+  }
+
+  .marker-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid var(--border-amber, rgba(245, 158, 11, 0.35));
+    background: rgba(245, 158, 11, 0.12);
+    box-shadow: var(--glow-amber, 0 0 24px rgba(245, 158, 11, 0.2));
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #fcd34d;
+  }
+
+  .marker-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-amber, #f59e0b);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+  }
+
+  .project-summary {
+    color: var(--text-secondary, #94a3b8);
+    font-size: clamp(0.95rem, 1.05vw, 1.0625rem);
+    line-height: 1.65;
+  }
+
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .tech-tag {
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(6, 13, 31, 0.72);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .project-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(12, 18, 32, 0.72);
+    color: var(--text-primary, #f8fafc);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .project-link--primary {
+    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .project-link:hover {
+    border-color: var(--accent-cyan, #38bdf8);
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  .case-toggle-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    background: rgba(6, 13, 31, 0.65);
+    color: var(--text-secondary, #94a3b8);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .case-toggle-btn:hover,
+  .case-toggle-btn[aria-expanded="true"] {
+    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
+    color: var(--text-primary, #f8fafc);
+    background: rgba(18, 26, 46, 0.85);
+  }
+
+  .case-toggle-arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+
+  .case-toggle-btn[aria-expanded="true"] .case-toggle-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Expandable 2x2 Architectural Case-Study Bento Grid */
+  .case-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .case-drawer.is-expanded {
+    grid-template-rows: 1fr;
+  }
+
+  .case-drawer-inner {
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 320ms;
+  }
+
+  .case-drawer.is-expanded .case-drawer-inner {
+    visibility: visible;
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+  }
+
+  .bento-card {
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    border-top-width: 2px;
+    background: rgba(6, 13, 31, 0.62);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .bento-card--problem {
+    border-top-color: rgba(245, 158, 11, 0.72);
+  }
+  .bento-card--problem .bento-label {
+    color: #fbbf24;
+  }
+
+  .bento-card--solution {
+    border-top-color: rgba(56, 189, 248, 0.78);
+  }
+  .bento-card--solution .bento-label {
+    color: var(--accent-cyan, #38bdf8);
+  }
+
+  .bento-card--impact {
+    border-top-color: rgba(16, 185, 129, 0.78);
+  }
+  .bento-card--impact .bento-label {
+    color: #34d399;
+  }
+
+  .bento-card--takeaway {
+    border-top-color: rgba(129, 140, 248, 0.78);
+  }
+  .bento-card--takeaway .bento-label {
+    color: var(--accent-violet, #818cf8);
+  }
+
+  .bento-text {
+    font-size: 0.875rem;
+    line-height: 1.58;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  /* Controls */
   .carousel-controls {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .carousel-status {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .projects-counter {
+    color: var(--text-secondary, #94a3b8);
+    letter-spacing: 0.1em;
   }
 
   .carousel-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border-radius: 50%;
     border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
-    background: var(--surface-1, rgba(12, 18, 32, 0.72));
+    background: rgba(12, 18, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: var(--text-primary, #f8fafc);
     font-family: var(--font-mono);
     font-size: 1rem;
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
 
   .carousel-btn:hover:not(:disabled) {
     border-color: var(--accent-cyan, #38bdf8);
-    background: var(--surface-2, rgba(18, 26, 46, 0.84));
+    background: var(--surface-2, rgba(18, 26, 46, 0.9));
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
   }
 
   .carousel-btn:disabled {
@@ -365,368 +645,58 @@ const blocksafeStages = [
     background: var(--accent-cyan, #38bdf8);
   }
 
-  /* Horizontal Scroll-Snap Track */
-  .carousel-track {
-    display: flex;
-    gap: 1.5rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 0;
-    padding-bottom: 1rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
-    cursor: grab;
-  }
-
-  .carousel-track.is-dragging {
-    cursor: grabbing;
-    scroll-snap-type: none;
-  }
-
-  .carousel-track::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  .carousel-track::-webkit-scrollbar-thumb {
-    background: rgba(56, 189, 248, 0.32);
-    border-radius: 999px;
-  }
-
-  .project-slide {
-    flex: 0 0 min(86vw, 760px);
-    min-width: min(86vw, 760px);
-    scroll-snap-align: start;
-    border-radius: var(--radius-card, 18px);
-    padding: clamp(1.25rem, 2.5vw, 2rem);
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .project-slide.is-active {
-    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
-    box-shadow: 0 20px 50px -24px rgba(56, 189, 248, 0.28);
-  }
-
-  /* Schematic Panel */
-  .project-schematic {
-    padding: 1.125rem;
-    border-radius: 14px;
-    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    background: rgba(3, 5, 10, 0.65);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .schematic-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .schematic-tag {
-    color: var(--text-muted, #64748b);
-  }
-
-  .schematic-badge {
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-
-  .schematic-badge--cyan {
-    color: var(--accent-cyan, #38bdf8);
-    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
-    background: rgba(56, 189, 248, 0.1);
-  }
-
-  .schematic-badge--emerald {
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.38);
-    background: rgba(16, 185, 129, 0.12);
-  }
-
-  .state-loop {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
-  }
-
-  .state-node {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    background: rgba(12, 18, 32, 0.7);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-primary, #f8fafc);
-    animation: node-cycle 4.8s ease-in-out infinite;
-    animation-delay: calc(var(--step) * 1.2s);
-  }
-
-  .state-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .state-node--emerald .state-dot {
-    background: #10b981;
-  }
-  .state-node--amber .state-dot {
-    background: #f59e0b;
-  }
-  .state-node--cyan .state-dot {
-    background: #38bdf8;
-  }
-  .state-node--muted .state-dot {
-    background: #64748b;
-  }
-
-  .schematic-flow-svg {
-    width: 100%;
-    height: 24px;
-    margin-top: 0.25rem;
-  }
-
-  .flow-pulse {
-    animation: pulse-slide 3.2s linear infinite;
-  }
-
-  @keyframes node-cycle {
-    0%,
-    100% {
-      border-color: var(--border-subtle, rgba(148, 163, 184, 0.14));
-    }
-    25% {
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
-    }
-  }
-
-  @keyframes pulse-slide {
-    0% {
-      transform: translateX(0);
-      opacity: 0;
-    }
-    15% {
-      opacity: 1;
-    }
-    85% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateX(328px);
-      opacity: 0;
-    }
-  }
-
-  .pipeline-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .pipeline-step {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .pipeline-node {
-    padding: 0.5rem 0.875rem;
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    background: rgba(12, 18, 32, 0.78);
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    animation: node-cycle 3.6s ease-in-out infinite;
-    animation-delay: calc(var(--step) * 1.2s);
-  }
-
-  .pipeline-title {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-primary, #f8fafc);
-  }
-
-  .pipeline-sub {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--text-muted, #64748b);
-  }
-
-  .pipeline-arrow {
-    font-family: var(--font-mono);
-    color: var(--accent-cyan, #38bdf8);
-  }
-
-  /* Case Study Body */
-  .project-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.125rem;
-    flex: 1;
-  }
-
-  .project-title-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .project-index {
-    color: var(--accent-cyan, #38bdf8);
-  }
-
-  .case-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    padding-bottom: 0.625rem;
-  }
-
-  .case-tab {
-    min-height: 44px;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text-secondary, #94a3b8);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-  }
-
-  .case-tab:hover {
-    color: var(--text-primary, #f8fafc);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .case-tab.is-active {
-    color: var(--text-primary, #f8fafc);
-    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
-    background: rgba(56, 189, 248, 0.12);
-  }
-
-  .case-panel {
-    min-height: 5.5rem;
-  }
-
-  .case-panel p {
-    color: var(--text-secondary, #94a3b8);
-    line-height: 1.65;
-  }
-
-  .project-footer {
-    margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .tech-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .tech-tag {
-    padding: 0.25rem 0.625rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    background: rgba(6, 13, 31, 0.72);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-secondary, #94a3b8);
-  }
-
-  .project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-  }
-
-  .project-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-    background: rgba(12, 18, 32, 0.72);
-    color: var(--text-primary, #f8fafc);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-  }
-
-  .project-link--primary {
-    border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
-    background: rgba(56, 189, 248, 0.12);
-  }
-
-  .project-link:hover {
-    border-color: var(--accent-cyan, #38bdf8);
-    background: rgba(56, 189, 248, 0.2);
-  }
-
-  /* 3rd End-Tile */
-  .project-end-tile {
-    flex: 0 0 min(86vw, 480px);
-    min-width: min(86vw, 480px);
-    justify-content: center;
-    align-items: flex-start;
-  }
-
-  .end-tile-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .end-tile-copy {
-    max-width: 40ch;
-  }
-
   @media (min-width: 640px) {
-    .state-loop {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .project-split {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .project-media-col {
+      grid-column: span 5;
+    }
+
+    .project-content-col {
+      grid-column: span 7;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .carousel-shell {
+      padding-inline: 3.5rem;
+    }
+
+    .carousel-controls {
+      justify-content: center;
+    }
+
+    .carousel-btn--prev {
+      position: absolute;
+      left: 0;
+      top: calc(50% - 1.5rem);
+      transform: translateY(-50%);
+      z-index: 3;
+    }
+
+    .carousel-btn--next {
+      position: absolute;
+      right: 0;
+      top: calc(50% - 1.5rem);
+      transform: translateY(-50%);
+      z-index: 3;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .state-node,
-    .pipeline-node,
-    .flow-pulse {
-      animation: none !important;
+    .carousel-track,
+    .case-drawer,
+    .case-drawer-inner,
+    .case-toggle-arrow {
+      transition: none;
     }
   }
 </style>

@@ -1,0 +1,549 @@
+---
+import portfolioData from "../../data/portfolio.json";
+import { sanitizeUrl } from "../../utils/security";
+
+const socialProfiles = portfolioData.socialProfiles;
+const totalProfiles = String(socialProfiles.length).padStart(2, "0");
+
+const accentPalette = [
+  "#38bdf8", // cyan
+  "#818cf8", // indigo
+  "#10b981", // emerald
+  "#f59e0b", // amber
+  "#a78bfa", // violet
+  "#fb7185", // rose
+  "#2dd4bf", // teal
+  "#60a5fa", // sapphire
+  "#fb923c", // orange
+  "#38bdf8", // cyan
+];
+
+const walletItems = socialProfiles.map((social, index) => ({
+  indexLabel: `${String(index + 1).padStart(2, "0")} / ${totalProfiles}`,
+  platform: social.platform,
+  href: sanitizeUrl(social.profileUrl) ?? null,
+  accent: accentPalette[index % accentPalette.length],
+}));
+
+const serializedWalletData = JSON.stringify(walletItems).replace(/</g, "\\u003c");
+const firstItem = walletItems[0];
+---
+
+<section id="profiles" class="wallet-section" aria-labelledby="profiles-heading">
+  <div class="container">
+    <div class="section-header">
+      <h2 id="profiles-heading" class="text-section section-title">
+        Social Profiles
+      </h2>
+    </div>
+
+    <div
+      class="wallet-stage"
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Social profiles wallet"
+    >
+      <button
+        type="button"
+        class="wallet-arrow wallet-arrow--prev"
+        data-wallet-prev
+        aria-label="Previous social profile"
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+
+      <div class="wallet-assembly">
+        <!-- z-index: 1 — Subtle inner dark pocket slot behind the card -->
+        <div class="wallet-pocket-back" aria-hidden="true"></div>
+
+        <!-- z-index: 2 — Clipping slot for half-peeking card (clips below wallet bottom) -->
+        <div class="wallet-card-clip">
+          {firstItem && (
+            <div
+              id="wallet-active-card"
+              class="wallet-card"
+              style={`--card-accent: ${firstItem.accent};`}
+            >
+              <div class="wallet-card-art" aria-hidden="true"></div>
+              <div class="wallet-card-peek">
+                <div class="wallet-card-top">
+                  <div class="wallet-card-identity">
+                    <span class="wallet-card-dot" aria-hidden="true"></span>
+                    <h3 id="wallet-card-platform" class="wallet-card-platform">
+                      {firstItem.platform}
+                    </h3>
+                  </div>
+                  {firstItem.href && (
+                    <a
+                      id="wallet-card-link"
+                      href={firstItem.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wallet-open-link"
+                    >
+                      <span>Open Profile</span>
+                      <svg class="wallet-open-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17L17 7M9 7h8v8" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <!-- z-index: 3 — Wallet front overlapping lower ~50-55% of card -->
+        <div class="wallet-front" aria-hidden="true">
+          <img
+            id="social-wallet-img"
+            src="/images/social-wallet.png"
+            alt=""
+            class="wallet-front-img"
+            decoding="async"
+          />
+          <div id="social-wallet-fallback" class="wallet-front-fallback" hidden>
+            <span class="wallet-stitch"></span>
+            <span class="meta-label wallet-emboss">BA // SIGNAL VAULT</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="wallet-arrow wallet-arrow--next"
+        data-wallet-next
+        aria-label="Next social profile"
+      >
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="wallet-controls">
+      <span id="wallet-counter" class="meta-label wallet-counter" aria-live="polite">
+        {firstItem ? firstItem.indexLabel : "00 / 00"}
+      </span>
+
+      <div class="wallet-dots" aria-label="Social profile indicators">
+        {walletItems.map((item, idx) => (
+          <button
+            type="button"
+            class={`wallet-dot${idx === 0 ? " is-active" : ""}`}
+            data-wallet-dot={idx}
+            aria-current={idx === 0 ? "true" : "false"}
+            aria-label={`Show ${item.platform}`}
+          >
+            <span class="wallet-dot-bar" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <script id="wallet-profiles-data" type="application/json" set:html={serializedWalletData} />
+</section>
+
+<script>
+  const walletImg = document.getElementById("social-wallet-img") as HTMLImageElement | null;
+  const walletFallback = document.getElementById("social-wallet-fallback");
+
+  if (walletImg && walletFallback) {
+    const showFallback = () => {
+      walletImg.hidden = true;
+      walletFallback.hidden = false;
+    };
+    walletImg.addEventListener("error", showFallback, { once: true });
+    if (walletImg.complete && walletImg.naturalWidth === 0) {
+      showFallback();
+    }
+  }
+</script>
+
+<style>
+  .wallet-section {
+    padding-block: var(--section-gap, clamp(5rem, 10vw, 8.5rem));
+    overflow-x: clip;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-title {
+    margin-top: 0.625rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .section-subtitle {
+    max-width: 52ch;
+    margin-inline: auto;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .wallet-stage {
+    position: relative;
+    max-width: 680px;
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem 1.25rem;
+    outline: none;
+  }
+
+  .wallet-assembly {
+    order: 1;
+    flex-basis: 100%;
+    position: relative;
+    width: min(88vw, 336px);
+    height: 344px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-inline: auto;
+  }
+
+  /* z-index 1: Inner dark pocket slot behind card */
+  .wallet-pocket-back {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(84vw, 320px);
+    height: 224px;
+    border-radius: 20px 20px 26px 26px;
+    background: linear-gradient(180deg, #060b16 0%, #03050a 100%);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.85);
+    z-index: 1;
+  }
+
+  /* z-index 2: Clipping container so downward-sliding card disappears inside wallet */
+  .wallet-card-clip {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(78vw, 304px);
+    height: 322px;
+    padding-top: 22px;
+    overflow: hidden;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .wallet-card {
+    position: relative;
+    overflow: hidden;
+    width: min(78vw, 304px);
+    aspect-ratio: 1.58 / 1;
+    margin-bottom: 108px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--card-accent, #38bdf8) 42%, rgba(148, 163, 184, 0.24));
+    background-color: #09101d;
+    box-shadow:
+      0 -6px 24px -10px color-mix(in srgb, var(--card-accent, #38bdf8) 38%, transparent),
+      0 12px 30px rgba(0, 0, 0, 0.65);
+    transform: translateY(0%);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wallet-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      var(--card-accent, #38bdf8) 0%,
+      color-mix(in srgb, var(--card-accent, #38bdf8) 45%, #ffffff) 50%,
+      var(--card-accent, #38bdf8) 100%
+    );
+  }
+
+  .wallet-card-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("/images/wallet-card-bg.jpg");
+    background-size: cover;
+    background-position: center 36%;
+    transform: scaleX(-1);
+  }
+
+  .wallet-card-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        circle at 86% 18%,
+        color-mix(in srgb, var(--card-accent, #38bdf8) 26%, transparent),
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(6, 11, 22, 0.42) 0%,
+        rgba(6, 11, 22, 0.14) 55%,
+        rgba(6, 11, 22, 0.35) 100%
+      );
+  }
+
+  .wallet-card.is-exiting {
+    transform: translateY(105%);
+    transition: transform 200ms ease-in;
+  }
+
+  .wallet-card.is-entering {
+    transform: translateY(105%);
+    transition: none;
+  }
+
+  .wallet-card-peek {
+    position: relative;
+    z-index: 2;
+    padding: 0.78rem 1.1rem 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  .wallet-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .wallet-card-index {
+    color: var(--card-accent, #38bdf8);
+    font-size: 0.72rem;
+  }
+
+  .wallet-open-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 36px;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 250, 252, 0.2);
+    background: rgba(3, 5, 10, 0.65);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-primary, #f8fafc);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .wallet-open-link:hover {
+    border-color: var(--card-accent, #38bdf8);
+    background: rgba(18, 26, 46, 0.9);
+  }
+
+  .wallet-card-platform {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary, #f8fafc);
+  }
+
+  /* z-index 3: Wallet front overlapping lower ~50-55% of card */
+  .wallet-front {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(88vw, 356px);
+    aspect-ratio: 610 / 420;
+    z-index: 3;
+    pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .wallet-front-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85));
+  }
+
+  .wallet-front-img[hidden],
+  .wallet-front-fallback[hidden] {
+    display: none;
+  }
+
+  .wallet-front-fallback {
+    width: 100%;
+    height: 176px;
+    border-radius: 18px 18px 28px 28px;
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    background: linear-gradient(165deg, #111827 0%, #070b14 100%);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem 1.25rem;
+  }
+
+  .wallet-stitch {
+    width: 100%;
+    height: 1px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.28);
+  }
+
+  .wallet-emboss {
+    color: var(--text-muted, #64748b);
+    letter-spacing: 0.16em;
+  }
+
+  .wallet-arrow {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-cyan, rgba(56, 189, 248, 0.32));
+    background: rgba(12, 18, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-primary, #f8fafc);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .wallet-arrow:hover {
+    border-color: var(--accent-cyan, #38bdf8);
+    background: var(--surface-2, rgba(18, 26, 46, 0.9));
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+  }
+
+  .wallet-controls {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .wallet-counter {
+    color: var(--text-secondary, #94a3b8);
+    letter-spacing: 0.12em;
+  }
+
+  .wallet-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem;
+  }
+
+  .wallet-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 44px;
+    padding: 0 3px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .wallet-dot-bar {
+    display: block;
+    width: 12px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.26);
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .wallet-dot.is-active .wallet-dot-bar {
+    width: 24px;
+    background: var(--accent-cyan, #38bdf8);
+  }
+
+  .wallet-arrow--prev {
+    order: 2;
+  }
+
+  .wallet-arrow--next {
+    order: 3;
+  }
+
+  @media (min-width: 640px) {
+    .wallet-stage {
+      flex-wrap: nowrap;
+    }
+
+    .wallet-assembly {
+      order: 2;
+      flex-basis: auto;
+      width: 356px;
+      height: 364px;
+      margin-inline: 0;
+    }
+
+    .wallet-pocket-back {
+      width: 336px;
+      height: 236px;
+    }
+
+    .wallet-card-clip,
+    .wallet-card {
+      width: 320px;
+    }
+
+    .wallet-card-clip {
+      height: 342px;
+      padding-top: 24px;
+    }
+
+    .wallet-card {
+      margin-bottom: 112px;
+    }
+
+    .wallet-front {
+      width: 356px;
+    }
+
+    .wallet-arrow--prev {
+      order: 1;
+    }
+
+    .wallet-arrow--next {
+      order: 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wallet-card {
+      transition: none;
+    }
+  }
+</style>

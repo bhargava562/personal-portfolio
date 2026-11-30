@@ -1,31 +1,42 @@
 /**
- * Depth-Trace Kinetic Timeline controller for #experience.
- * - Updates `--timeline-progress` (0..1) on each `.timeline-track` via a single
- *   rAF-coalesced passive scroll + resize listener.
+ * Depth-Trace Kinetic Timeline & Reveal controller.
+ * Queries all `[data-timeline-section]` elements generically (e.g. `#experience`
+ * and `#volunteering`) without hardcoded single-section assumptions.
+ * - Updates `--timeline-progress` (0..1) on each `[data-timeline-track]` via a
+ *   single rAF-coalesced passive scroll + resize listener.
  * - Ignites milestone nodes (`.is-ignited`) and settles cards (`.is-visible`)
- *   via IntersectionObserver.
+ *   on `[data-timeline-item]` elements via IntersectionObserver.
  * - Zero-JS safe: cards stay visible by default until `.will-reveal` is enabled.
  */
 
 export function initExperienceTimeline(): () => void {
-  const section = document.querySelector<HTMLElement>("#experience");
-  if (!section) {
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-timeline-section]")
+  );
+  if (sections.length === 0) {
     return () => {};
   }
 
-  const tracks = Array.from(
-    section.querySelectorAll<HTMLElement>("[data-timeline-track]")
-  );
-  const items = Array.from(
-    section.querySelectorAll<HTMLElement>("[data-timeline-item]")
-  );
+  const tracks: HTMLElement[] = [];
+  const items: HTMLElement[] = [];
+
+  for (const section of sections) {
+    tracks.push(
+      ...Array.from(section.querySelectorAll<HTMLElement>("[data-timeline-track]"))
+    );
+    items.push(
+      ...Array.from(section.querySelectorAll<HTMLElement>("[data-timeline-item]"))
+    );
+  }
 
   const reducedMotionQuery = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   );
 
   const revealAllImmediately = () => {
-    section.classList.remove("will-reveal");
+    for (const section of sections) {
+      section.classList.remove("will-reveal");
+    }
     for (const track of tracks) {
       track.style.setProperty("--timeline-progress", "1");
     }
@@ -40,7 +51,9 @@ export function initExperienceTimeline(): () => void {
   }
 
   // Enable progressive scroll reveal only when JS is active and motion is allowed
-  section.classList.add("will-reveal");
+  for (const section of sections) {
+    section.classList.add("will-reveal");
+  }
 
   let rafId: number | null = null;
   let destroyed = false;
@@ -86,7 +99,7 @@ export function initExperienceTimeline(): () => void {
       {
         root: null,
         rootMargin: "0px 0px -12% 0px",
-        threshold: 0.15,
+        threshold: 0.12,
       }
     );
 
@@ -110,12 +123,12 @@ export function initExperienceTimeline(): () => void {
     }
   };
 
-  window.addEventListener("scroll", scheduleProgressUpdate, { passive: true });
-  window.addEventListener("resize", scheduleProgressUpdate, { passive: true });
+  if (tracks.length > 0) {
+    window.addEventListener("scroll", scheduleProgressUpdate, { passive: true });
+    window.addEventListener("resize", scheduleProgressUpdate, { passive: true });
+    scheduleProgressUpdate();
+  }
   reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
-
-  // Initial sync
-  scheduleProgressUpdate();
 
   return () => {
     destroyed = true;
@@ -125,8 +138,10 @@ export function initExperienceTimeline(): () => void {
     }
     observer?.disconnect();
     observer = null;
-    window.removeEventListener("scroll", scheduleProgressUpdate);
-    window.removeEventListener("resize", scheduleProgressUpdate);
+    if (tracks.length > 0) {
+      window.removeEventListener("scroll", scheduleProgressUpdate);
+      window.removeEventListener("resize", scheduleProgressUpdate);
+    }
     reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
   };
 }

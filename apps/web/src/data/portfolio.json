@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T09:14:37.532Z",
+  "generatedAt": "2026-11-30T11:00:44.343Z",
   "profile": {
     "id": "b0af9506-cc95-47c7-850b-f28e06c2fdae",
     "slug": "main",
@@ -502,6 +502,8 @@
       "slug": "orbit",
       "title": "Orbit - Developer Integration & Credential Failover Platform",
       "problemStatement": "External APIs outside AI and payments (such as maps, email, weather, and OCR) lack generalized request-time health tracking and automatic failover across multiple credentials when rate limits, timeouts, or quota failures occur.",
+      "summary": "A developer integration and multi-key credential failover platform that tracks external API health in real time and automatically routes around rate limits, timeouts, and quota failures.",
+      "markerLabel": null,
       "solutionSummary": "Designed a developer integration platform built around React, Spring Boot, and Supabase with an Access Router, Service Catalog, Integration Profile, Credential Vault, and live Credential Health States (LIVE -> THROTTLED -> RESTING -> REVOKED), scoped with Phase 1 auth and integration CRUD.",
       "impactSummary": "Validated problem demand across four external API categories (maps, email, weather, OCR) via primary-source tool comparison and production failure evidence, establishing a scoped MVP foundation on orbit-platform.",
       "lessonsLearned": "Prioritized problem validation before architecture, explicitly bounded scope away from payments and auto-discovery, and documented architectural decisions via ADRs rather than jumping straight into code.",
@@ -522,6 +524,8 @@
       "slug": "blocksafe",
       "title": "BlockSafe - Cognitive Firewall & Honeypot",
       "problemStatement": "Keyword and link filters miss manipulative narrative framing used in social engineering and scam messages.",
+      "summary": "An autonomous multi-agent cognitive firewall and scam honeypot that detects manipulative social-engineering narratives in real time and engages scammers safely.",
+      "markerLabel": "Hackathon Winner · 2nd Runner-Up",
       "solutionSummary": "Built a containerized Python and FastAPI backend with a LangGraph multi-agent pipeline (Classifier, Router, and Honeypot agents) on Groq with Supabase persistence.",
       "impactSummary": "Detected narrative scams under 2 seconds and won 2nd place (Rs 15,000) at SVCE Yet Another Hackathon 2026.",
       "lessonsLearned": "Designed LangGraph state transitions, async Python workflows, and model failover handling while distinguishing hackathon execution from real-world market validation.",

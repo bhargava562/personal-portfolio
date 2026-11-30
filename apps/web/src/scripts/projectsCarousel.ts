@@ -1,9 +1,9 @@
 /**
- * Initializes the horizontal Projects Carousel:
- * - IntersectionObserver (threshold 0.6) active slide tracking
- * - Prev/Next buttons, clickable progress pills, and keyboard navigation
- * - Desktop mouse drag-to-scroll (preserving link, button, and tab clicks)
- * - Accessible role="tablist" / role="tabpanel" case-study switching
+ * Initializes the strict single-slide translateX Projects Carousel:
+ * - translate3d(-index * 100%, 0, 0) track positioning
+ * - Prev/Next buttons, clickable dot indicators, and #projects-counter updates
+ * - Keyboard ArrowLeft/ArrowRight navigation
+ * - Horizontal touch swipe (delta > 50px)
  */
 export function initProjectsCarousel(): () => void {
   if (typeof window === "undefined") {
@@ -11,8 +11,9 @@ export function initProjectsCarousel(): () => void {
   }
 
   const root = document.getElementById("projects");
+  const shell = root?.querySelector<HTMLElement>(".carousel-shell");
   const track = document.getElementById("projects-track");
-  if (!root || !track) {
+  if (!root || !shell || !track) {
     return () => {};
   }
 
@@ -20,24 +21,39 @@ export function initProjectsCarousel(): () => void {
   const dots = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-carousel-dot]"));
   const prevBtn = root.querySelector<HTMLButtonElement>("[data-carousel-prev]");
   const nextBtn = root.querySelector<HTMLButtonElement>("[data-carousel-next]");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const caseToggles = Array.from(root.querySelectorAll<HTMLButtonElement>("button[data-case-toggle]"));
+  const counterEl = document.getElementById("projects-counter");
+
+  if (slides.length === 0) {
+    return () => {};
+  }
 
   let activeIndex = 0;
   const cleanups: Array<() => void> = [];
 
-  const setActiveSlide = (index: number) => {
+  const formatTwoDigits = (n: number) => String(n).padStart(2, "0");
+
+  const goToSlide = (index: number) => {
     const bounded = Math.max(0, Math.min(slides.length - 1, index));
     activeIndex = bounded;
 
+    track.style.transform = `translate3d(-${bounded * 100}%, 0, 0)`;
+
     slides.forEach((slide, i) => {
-      slide.classList.toggle("is-active", i === bounded);
+      const isCurrent = i === bounded;
+      slide.classList.toggle("is-active", isCurrent);
+      slide.setAttribute("aria-hidden", isCurrent ? "false" : "true");
     });
 
     dots.forEach((dot, i) => {
       const isCurrent = i === bounded;
       dot.classList.toggle("is-active", isCurrent);
-      dot.setAttribute("aria-selected", isCurrent ? "true" : "false");
+      dot.setAttribute("aria-current", isCurrent ? "true" : "false");
     });
+
+    if (counterEl) {
+      counterEl.textContent = `${formatTwoDigits(bounded + 1)} / ${formatTwoDigits(slides.length)}`;
+    }
 
     if (prevBtn) {
       prevBtn.disabled = bounded === 0;
@@ -47,173 +63,83 @@ export function initProjectsCarousel(): () => void {
     }
   };
 
-  const scrollToSlide = (index: number) => {
-    const bounded = Math.max(0, Math.min(slides.length - 1, index));
-    const target = slides[bounded];
-    if (!target) return;
-
-    setActiveSlide(bounded);
-    target.scrollIntoView({
-      behavior: reducedMotion.matches ? "auto" : "smooth",
-      block: "nearest",
-      inline: "start",
-    });
-  };
-
-  setActiveSlide(0);
-
-  if ("IntersectionObserver" in window && slides.length > 0) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = slides.indexOf(entry.target as HTMLElement);
-            if (idx !== -1) {
-              setActiveSlide(idx);
-            }
-          }
-        }
-      },
-      {
-        root: track,
-        threshold: 0.6,
-      }
-    );
-
-    slides.forEach((slide) => observer.observe(slide));
-    cleanups.push(() => observer.disconnect());
-  }
+  goToSlide(0);
 
   if (prevBtn) {
-    const onPrev = () => scrollToSlide(activeIndex - 1);
+    const onPrev = () => goToSlide(activeIndex - 1);
     prevBtn.addEventListener("click", onPrev);
     cleanups.push(() => prevBtn.removeEventListener("click", onPrev));
   }
 
   if (nextBtn) {
-    const onNext = () => scrollToSlide(activeIndex + 1);
+    const onNext = () => goToSlide(activeIndex + 1);
     nextBtn.addEventListener("click", onNext);
     cleanups.push(() => nextBtn.removeEventListener("click", onNext));
   }
 
   dots.forEach((dot, index) => {
-    const onDotClick = () => scrollToSlide(index);
+    const onDotClick = () => goToSlide(index);
     dot.addEventListener("click", onDotClick);
     cleanups.push(() => dot.removeEventListener("click", onDotClick));
   });
 
-  const onTrackKeyDown = (event: KeyboardEvent) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('[role="tablist"]')) {
-      return;
-    }
+  const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      scrollToSlide(activeIndex - 1);
+      goToSlide(activeIndex - 1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      scrollToSlide(activeIndex + 1);
+      goToSlide(activeIndex + 1);
     }
   };
 
-  track.addEventListener("keydown", onTrackKeyDown);
-  cleanups.push(() => track.removeEventListener("keydown", onTrackKeyDown));
+  shell.addEventListener("keydown", onKeyDown);
+  cleanups.push(() => shell.removeEventListener("keydown", onKeyDown));
 
-  // Desktop mouse drag-to-scroll (preserves interactive clicks)
-  let isDragging = false;
-  let dragMoved = false;
-  let startX = 0;
-  let startScrollLeft = 0;
+  // Horizontal touch swipe (delta > 50px)
+  let touchStartX = 0;
+  let touchStartY = 0;
 
-  const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) {
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    if (target?.closest("a, button, [role='tab'], input, select, textarea")) {
-      return;
-    }
-    isDragging = true;
-    dragMoved = false;
-    startX = event.clientX;
-    startScrollLeft = track.scrollLeft;
-    track.classList.add("is-dragging");
+  const onTouchStart = (event: TouchEvent) => {
+    if (event.touches.length !== 1) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
   };
 
-  const onPointerMove = (event: PointerEvent) => {
-    if (!isDragging) return;
-    const deltaX = event.clientX - startX;
-    if (Math.abs(deltaX) > 6) {
-      dragMoved = true;
-    }
-    if (dragMoved) {
-      track.scrollLeft = startScrollLeft - deltaX;
+  const onTouchEnd = (event: TouchEvent) => {
+    if (event.changedTouches.length !== 1) return;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        goToSlide(activeIndex + 1);
+      } else {
+        goToSlide(activeIndex - 1);
+      }
     }
   };
 
-  const endDrag = () => {
-    if (!isDragging) return;
-    isDragging = false;
-    track.classList.remove("is-dragging");
-  };
-
-  track.addEventListener("pointerdown", onPointerDown);
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("pointerup", endDrag);
-  window.addEventListener("pointercancel", endDrag);
-
+  track.addEventListener("touchstart", onTouchStart, { passive: true });
+  track.addEventListener("touchend", onTouchEnd, { passive: true });
   cleanups.push(() => {
-    track.removeEventListener("pointerdown", onPointerDown);
-    window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("pointerup", endDrag);
-    window.removeEventListener("pointercancel", endDrag);
+    track.removeEventListener("touchstart", onTouchStart);
+    track.removeEventListener("touchend", onTouchEnd);
   });
 
-  // Accessible case-study tab switching per project tile
-  const tablists = Array.from(root.querySelectorAll<HTMLElement>('[role="tablist"][data-project-tabs]'));
+  caseToggles.forEach((toggle) => {
+    const onToggleClick = () => {
+      const targetId = toggle.getAttribute("aria-controls");
+      const drawer = targetId ? document.getElementById(targetId) : null;
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      const nextExpanded = !expanded;
 
-  for (const tablist of tablists) {
-    const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    const card = tablist.closest(".project-card");
-    const panels = card ? Array.from(card.querySelectorAll<HTMLElement>('[role="tabpanel"]')) : [];
-
-    const activateTab = (tab: HTMLButtonElement, moveFocus = false) => {
-      const targetId = tab.getAttribute("aria-controls");
-      tabs.forEach((t) => {
-        const selected = t === tab;
-        t.setAttribute("aria-selected", selected ? "true" : "false");
-        t.tabIndex = selected ? 0 : -1;
-        t.classList.toggle("is-active", selected);
-      });
-      panels.forEach((panel) => {
-        const match = panel.id === targetId;
-        panel.hidden = !match;
-      });
-      if (moveFocus) {
-        tab.focus();
-      }
+      toggle.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+      drawer?.classList.toggle("is-expanded", nextExpanded);
     };
 
-    tabs.forEach((tab, idx) => {
-      const onClick = () => activateTab(tab, false);
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "ArrowRight") {
-          event.preventDefault();
-          activateTab(tabs[(idx + 1) % tabs.length], true);
-        } else if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
-        }
-      };
-
-      tab.addEventListener("click", onClick);
-      tab.addEventListener("keydown", onKeyDown);
-      cleanups.push(() => {
-        tab.removeEventListener("click", onClick);
-        tab.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
+    toggle.addEventListener("click", onToggleClick);
+    cleanups.push(() => toggle.removeEventListener("click", onToggleClick));
+  });
 
   return () => {
     for (const cleanup of cleanups) {

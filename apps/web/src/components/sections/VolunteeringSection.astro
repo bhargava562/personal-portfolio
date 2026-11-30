@@ -1,0 +1,640 @@
+---
+import portfolioData from "../../data/portfolio.json";
+
+const { volunteering } = portfolioData;
+
+const MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatMonthYear(dateStr: string | null | undefined): string {
+  if (!dateStr) return "";
+  const parsed = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    return dateStr;
+  }
+  return MONTH_FORMATTER.format(parsed);
+}
+
+function computeDurationLabel(
+  startDate: string | null | undefined,
+  endDate: string | null | undefined
+): string {
+  if (!endDate) return "Ongoing";
+  if (!startDate) return "";
+
+  const start = new Date(`${startDate}T00:00:00Z`);
+  const end = new Date(`${endDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return "";
+  }
+
+  const totalMonths =
+    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (end.getUTCMonth() - start.getUTCMonth()) +
+    1;
+
+  if (totalMonths <= 0) return "";
+  if (totalMonths === 1) return "1 mo";
+  if (totalMonths < 12) return `${totalMonths} mos`;
+
+  const years = Math.floor(totalMonths / 12);
+  const remMonths = totalMonths % 12;
+  const yrLabel = `${years} yr${years > 1 ? "s" : ""}`;
+  return remMonths > 0
+    ? `${yrLabel} ${remMonths} mo${remMonths > 1 ? "s" : ""}`
+    : yrLabel;
+}
+---
+
+<section
+  id="volunteering"
+  class="volunteering-section"
+  data-timeline-section
+  aria-labelledby="volunteering-heading"
+>
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow volunteering-eyebrow">08 / COMMUNITY &amp; LEADERSHIP</p>
+      <h2 id="volunteering-heading" class="text-section">
+        Community &amp; Leadership
+      </h2>
+      <p class="section-subtitle">
+        Campus developer chapter leadership, technical mentoring, and student community initiatives.
+      </p>
+    </header>
+
+    <div class="zigzag-shell" data-timeline-track>
+      <div class="zigzag-spine" aria-hidden="true">
+        <span class="zigzag-spine-beam"></span>
+      </div>
+
+      <ol class="zigzag-track">
+        {volunteering.map((item) => {
+          const isActive = item.endDate === null;
+          const startLabel = formatMonthYear(item.startDate) || "Start";
+          const endLabel = item.endDate ? formatMonthYear(item.endDate) : null;
+          const durationLabel = computeDurationLabel(item.startDate, item.endDate);
+
+          return (
+            <li
+              class:list={[
+                "zigzag-row",
+                { "zigzag-row--active": isActive },
+              ]}
+              data-timeline-item
+            >
+              <div class="zigzag-beacon-col" aria-hidden="true">
+                <span class="zigzag-stem"></span>
+                <span class="zigzag-beacon" data-timeline-node>
+                  <span class="zigzag-beacon-pulse"></span>
+                  <span class="zigzag-beacon-core"></span>
+                </span>
+              </div>
+
+              <div class="zigzag-anchor">
+                <div class="anchor-pill-row">
+                  <span class="meta-label anchor-dates">
+                    {startLabel} &mdash; {endLabel ? endLabel : "Present"}
+                  </span>
+                  {isActive && (
+                    <span class="present-pill">
+                      <span class="present-dot" aria-hidden="true"></span>
+                      PRESENT
+                    </span>
+                  )}
+                </div>
+                {durationLabel && (
+                  <span
+                    class:list={[
+                      "duration-chip",
+                      { "duration-chip--active": isActive },
+                    ]}
+                  >
+                    {durationLabel}
+                  </span>
+                )}
+              </div>
+
+              <div class="zigzag-card-slot">
+                <article
+                  class:list={[
+                    "zigzag-card",
+                    "glass-panel",
+                    { "zigzag-card--active": isActive },
+                  ]}
+                >
+                  <div class="card-top-accent" aria-hidden="true"></div>
+                  {isActive && <div class="card-active-aura" aria-hidden="true"></div>}
+
+                  <h3 class="text-title card-role">{item.roleTitle}</h3>
+                  <p class="card-org">{item.organization}</p>
+
+                  {item.highlights && item.highlights.length > 0 && (
+                    <ul class="highlight-list">
+                      {item.highlights.map((bullet) => (
+                        <li class="highlight-item">{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .volunteering-section {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .section-header {
+    margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+    max-width: 68ch;
+  }
+
+  .volunteering-eyebrow {
+    color: var(--accent-amber, #f59e0b);
+  }
+
+  .section-header .text-section {
+    margin-top: 0.625rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-subtitle {
+    color: var(--text-secondary, #94a3b8);
+    font-size: 1.05rem;
+  }
+
+  .zigzag-shell {
+    position: relative;
+    max-width: 1080px;
+    margin-inline: auto;
+    --timeline-progress: 0;
+  }
+
+  .zigzag-spine {
+    position: absolute;
+    top: 1.25rem;
+    bottom: 1.25rem;
+    left: 16px;
+    width: 2px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  .zigzag-spine-beam {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: top;
+    transform: scaleY(var(--timeline-progress, 0));
+    will-change: transform;
+    background: linear-gradient(
+      to bottom,
+      rgba(16, 185, 129, 0.9) 0%,
+      rgba(245, 158, 11, 0.95) 35%,
+      rgba(251, 191, 36, 0.75) 100%
+    );
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+  }
+
+  /* <ol> contains ONLY <li> items with explicit list-style: none */
+  .zigzag-track {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    z-index: 1;
+  }
+
+  /* Mobile/Tablet Single Column (< 900px) */
+  .zigzag-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    padding-left: 44px;
+    align-items: start;
+  }
+
+  .zigzag-beacon-col {
+    position: absolute;
+    left: 16px;
+    top: 0.7rem;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .zigzag-stem {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 158, 11, 0.75),
+      rgba(245, 158, 11, 0.2)
+    );
+  }
+
+  .zigzag-beacon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    display: grid;
+    place-items: center;
+  }
+
+  .zigzag-beacon-core {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--bg-void, #03050a);
+    border: 2px solid rgba(245, 158, 11, 0.55);
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease,
+      transform 0.35s ease;
+  }
+
+  .zigzag-beacon-pulse {
+    position: absolute;
+    inset: -3px;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .zigzag-row.is-ignited .zigzag-beacon-core {
+    background: var(--accent-amber, #f59e0b);
+    border-color: #fef3c7;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+    transform: scale(1.06);
+  }
+
+  .zigzag-row--active.is-ignited .zigzag-beacon-core {
+    background: var(--accent-emerald, #10b981);
+    border-color: #d1fae5;
+    box-shadow:
+      0 0 16px rgba(16, 185, 129, 0.9),
+      0 0 10px rgba(245, 158, 11, 0.55);
+  }
+
+  .zigzag-row.is-ignited .zigzag-beacon-pulse {
+    border: 1.5px solid rgba(245, 158, 11, 0.78);
+    animation: diamond-ignite-pulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .zigzag-row--active.is-ignited .zigzag-beacon-pulse {
+    border-color: rgba(16, 185, 129, 0.85);
+  }
+
+  @keyframes diamond-ignite-pulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.1);
+    }
+  }
+
+  .zigzag-anchor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    transition:
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Desktop 3-Column Alternating Zig-Zag (>= 900px) */
+  @media (min-width: 900px) {
+    .zigzag-spine {
+      left: 50%;
+    }
+
+    .zigzag-track {
+      gap: 2.5rem;
+    }
+
+    .zigzag-row {
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+      gap: 0;
+      padding-left: 0;
+      align-items: center;
+    }
+
+    .zigzag-beacon-col {
+      position: relative;
+      left: auto;
+      top: auto;
+      grid-column: 2;
+      grid-row: 1;
+      width: 56px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+
+    .zigzag-beacon {
+      left: 50%;
+      top: 50%;
+    }
+
+    .zigzag-row:nth-child(odd) .zigzag-card-slot {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .zigzag-row:nth-child(odd) .zigzag-anchor {
+      grid-column: 3;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-self: start;
+      text-align: left;
+    }
+
+    .zigzag-row:nth-child(odd) .zigzag-stem {
+      left: auto;
+      right: 50%;
+      top: 50%;
+      width: 28px;
+      background: linear-gradient(
+        270deg,
+        rgba(245, 158, 11, 0.8),
+        rgba(245, 158, 11, 0.18)
+      );
+    }
+
+    .zigzag-row:nth-child(even) .zigzag-anchor {
+      grid-column: 1;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-self: end;
+      text-align: right;
+    }
+
+    .zigzag-row:nth-child(even) .zigzag-card-slot {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .zigzag-row:nth-child(even) .zigzag-stem {
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      background: linear-gradient(
+        90deg,
+        rgba(245, 158, 11, 0.8),
+        rgba(245, 158, 11, 0.18)
+      );
+    }
+  }
+
+  /* Card Styles + Zero-JS Fallback */
+  .zigzag-card {
+    position: relative;
+    width: 100%;
+    padding: clamp(1.3rem, 2.2vw, 1.65rem);
+    border-radius: var(--radius-card, 18px);
+    background: var(--surface-1, rgba(12, 18, 32, 0.72));
+    border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition:
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .card-top-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 158, 11, 0.85),
+      rgba(251, 191, 36, 0.2) 85%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .zigzag-card--active {
+    border-color: rgba(16, 185, 129, 0.34);
+    box-shadow:
+      0 0 26px rgba(16, 185, 129, 0.14),
+      0 0 18px rgba(245, 158, 11, 0.12);
+  }
+
+  .zigzag-card--active .card-top-accent {
+    background: linear-gradient(
+      90deg,
+      rgba(16, 185, 129, 0.95) 0%,
+      rgba(245, 158, 11, 0.85) 60%,
+      transparent 100%
+    );
+  }
+
+  .card-active-aura {
+    position: absolute;
+    top: -45px;
+    right: -45px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(16, 185, 129, 0.18) 0%,
+      rgba(245, 158, 11, 0.08) 45%,
+      transparent 72%
+    );
+    pointer-events: none;
+  }
+
+  .zigzag-card:hover {
+    border-color: var(--border-amber, rgba(245, 158, 11, 0.38));
+    box-shadow: var(--glow-amber, 0 0 24px rgba(245, 158, 11, 0.2));
+  }
+
+  .zigzag-card--active:hover {
+    border-color: rgba(16, 185, 129, 0.55);
+    box-shadow:
+      0 0 30px rgba(16, 185, 129, 0.22),
+      0 0 22px rgba(245, 158, 11, 0.18);
+  }
+
+  .volunteering-section.will-reveal .zigzag-row:not(.is-visible) .zigzag-card,
+  .volunteering-section.will-reveal .zigzag-row:not(.is-visible) .zigzag-anchor {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  .volunteering-section.will-reveal .zigzag-row.is-visible .zigzag-card,
+  .volunteering-section.will-reveal .zigzag-row.is-visible .zigzag-anchor {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Telemetry & Typography */
+  .anchor-pill-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .anchor-dates {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    color: var(--accent-amber, #f59e0b);
+    font-size: 0.78rem;
+  }
+
+  .present-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--radius-pill, 999px);
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    color: var(--accent-emerald, #10b981);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .present-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-emerald, #10b981);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+    animation: volunteering-present-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes volunteering-present-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.82);
+    }
+  }
+
+  .duration-chip {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    padding: 0.18rem 0.6rem;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    background: rgba(245, 158, 11, 0.08);
+    color: #fcd34d;
+  }
+
+  .duration-chip--active {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.1);
+    color: #6ee7b7;
+  }
+
+  .card-role {
+    position: relative;
+    z-index: 1;
+    color: var(--text-primary, #f8fafc);
+    margin-bottom: 0.3rem;
+  }
+
+  .card-org {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-body);
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: var(--accent-amber, #f59e0b);
+    margin-bottom: 1rem;
+  }
+
+  /* Left-Accented Amber/Emerald Impact Strips */
+  .highlight-list {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .highlight-item {
+    position: relative;
+    padding-left: 0.85rem;
+    border-left: 2px solid rgba(245, 158, 11, 0.55);
+    color: var(--text-secondary, #94a3b8);
+    font-size: 0.925rem;
+    line-height: 1.6;
+  }
+
+  .zigzag-card--active .highlight-item {
+    border-left-color: rgba(16, 185, 129, 0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zigzag-spine-beam {
+      transform: scaleY(1) !important;
+    }
+
+    .zigzag-beacon-core,
+    .zigzag-card,
+    .zigzag-anchor {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+
+    .zigzag-beacon-pulse,
+    .present-dot {
+      animation: none !important;
+    }
+  }
+</style>

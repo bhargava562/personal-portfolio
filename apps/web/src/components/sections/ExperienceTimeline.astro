@@ -1,7 +1,7 @@
 ---
 import portfolioData from "../../data/portfolio.json";
 
-const { workExperience, volunteering } = portfolioData;
+const { workExperience } = portfolioData;
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -50,149 +50,78 @@ function splitHighlightMetrics(text: string): TextSegment[] {
 <section
   id="experience"
   class="experience-section"
+  data-timeline-section
   aria-labelledby="experience-heading"
 >
   <div class="container">
     <header class="section-header">
-      <p class="eyebrow">02 / EXPERIENCE &amp; LEADERSHIP</p>
       <h2 id="experience-heading" class="text-section">
-        Experience &amp; Leadership
+        Engineering Experience
       </h2>
-      <p class="section-subtitle">
-        Production backend engineering, React frontend delivery, and campus developer community leadership.
-      </p>
     </header>
 
-    <div class="experience-tracks">
-      <!-- Primary Track (8 cols on >=1024px): Work Experience -->
-      <div class="track-column track-column--primary">
-        <div class="track-header">
-          <span class="track-badge track-badge--cyan" aria-hidden="true"></span>
-          <h3 class="track-title">Engineering Experience</h3>
-          <span class="meta-label track-count">
-            {workExperience.length} {workExperience.length === 1 ? "Role" : "Roles"}
-          </span>
-        </div>
+    <div class="experience-track-shell">
+      <ol class="timeline-track timeline-track--cyan" data-timeline-track>
+        <span class="timeline-spine" aria-hidden="true">
+          <span class="timeline-spine-beam"></span>
+        </span>
 
-        <ol class="timeline-track timeline-track--cyan" data-timeline-track>
-          <span class="timeline-spine" aria-hidden="true">
-            <span class="timeline-spine-beam"></span>
-          </span>
+        {workExperience.map((item) => {
+          const startLabel = formatMonthYear(item.startDate) || "Start";
+          const endLabel = item.endDate ? formatMonthYear(item.endDate) : null;
+          return (
+            <li class="timeline-item" data-timeline-item>
+              <span class="timeline-node" aria-hidden="true">
+                <span class="timeline-node-pulse"></span>
+                <span class="timeline-node-core"></span>
+              </span>
 
-          {workExperience.map((item) => {
-            const startLabel = formatMonthYear(item.startDate) || "Start";
-            const endLabel = item.endDate ? formatMonthYear(item.endDate) : null;
-            return (
-              <li class="timeline-item" data-timeline-item>
-                <span class="timeline-node" aria-hidden="true">
-                  <span class="timeline-node-pulse"></span>
-                  <span class="timeline-node-core"></span>
-                </span>
-
-                <article class="timeline-card glass-panel">
-                  <div class="card-meta-row">
-                    <span class="meta-label card-dates">
-                      {startLabel} &mdash;{" "}
-                      {endLabel ? (
-                        endLabel
-                      ) : (
-                        <span class="present-pill">
-                          <span class="present-dot" aria-hidden="true"></span>
-                          Present
-                        </span>
-                      )}
-                    </span>
-                    <div class="card-badges">
-                      {item.employmentType && (
-                        <span class="meta-chip">{item.employmentType}</span>
-                      )}
-                      {item.location && (
-                        <span class="meta-chip meta-chip--muted">{item.location}</span>
-                      )}
-                    </div>
+              <article class="timeline-card glass-panel">
+                <div class="card-meta-row">
+                  <span class="meta-label card-dates">
+                    {startLabel} &mdash;{" "}
+                    {endLabel ? (
+                      endLabel
+                    ) : (
+                      <span class="present-pill">
+                        <span class="present-dot" aria-hidden="true"></span>
+                        Present
+                      </span>
+                    )}
+                  </span>
+                  <div class="card-badges">
+                    {item.employmentType && (
+                      <span class="meta-chip">{item.employmentType}</span>
+                    )}
+                    {item.location && (
+                      <span class="meta-chip meta-chip--muted">{item.location}</span>
+                    )}
                   </div>
+                </div>
 
-                  <h4 class="text-title card-role">{item.roleTitle}</h4>
-                  <p class="card-org">{item.organization}</p>
+                <h3 class="text-title card-role">{item.roleTitle}</h3>
+                <p class="card-org">{item.organization}</p>
 
-                  {item.highlights && item.highlights.length > 0 && (
-                    <ul class="highlight-list">
-                      {item.highlights.map((bullet) => (
-                        <li class="highlight-item">
-                          {splitHighlightMetrics(bullet).map((segment) =>
-                            segment.isMetric ? (
-                              <span class="metric-chip">{segment.text}</span>
-                            ) : (
-                              segment.text
-                            )
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </article>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      <!-- Secondary Track (4 cols on >=1024px): Volunteering & Leadership -->
-      <div class="track-column track-column--secondary">
-        <div class="track-header">
-          <span class="track-badge track-badge--amber" aria-hidden="true"></span>
-          <h3 class="track-title">Community &amp; Leadership</h3>
-          <span class="meta-label track-count">
-            {volunteering.length} {volunteering.length === 1 ? "Role" : "Roles"}
-          </span>
-        </div>
-
-        <ol class="timeline-track timeline-track--amber" data-timeline-track>
-          <span class="timeline-spine" aria-hidden="true">
-            <span class="timeline-spine-beam"></span>
-          </span>
-
-          {volunteering.map((item) => {
-            const startLabel = formatMonthYear(item.startDate) || "Start";
-            const endLabel = item.endDate ? formatMonthYear(item.endDate) : null;
-            return (
-              <li class="timeline-item" data-timeline-item>
-                <span class="timeline-node" aria-hidden="true">
-                  <span class="timeline-node-pulse"></span>
-                  <span class="timeline-node-core"></span>
-                </span>
-
-                <article class="timeline-card timeline-card--compact glass-panel">
-                  <div class="card-meta-row">
-                    <span class="meta-label card-dates">
-                      {startLabel} &mdash;{" "}
-                      {endLabel ? (
-                        endLabel
-                      ) : (
-                        <span class="present-pill">
-                          <span class="present-dot" aria-hidden="true"></span>
-                          Present
-                        </span>
-                      )}
-                    </span>
-                  </div>
-
-                  <h4 class="text-title card-role">{item.roleTitle}</h4>
-                  <p class="card-org card-org--amber">{item.organization}</p>
-
-                  {item.highlights && item.highlights.length > 0 && (
-                    <ul class="highlight-list">
-                      {item.highlights.map((bullet) => (
-                        <li class="highlight-item">{bullet}</li>
-                      ))}
-                    </ul>
-                  )}
-                </article>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                {item.highlights && item.highlights.length > 0 && (
+                  <ul class="highlight-list">
+                    {item.highlights.map((bullet) => (
+                      <li class="highlight-item">
+                        {splitHighlightMetrics(bullet).map((segment) =>
+                          segment.isMetric ? (
+                            <span class="metric-chip">{segment.text}</span>
+                          ) : (
+                            segment.text
+                          )
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   </div>
 </section>
@@ -221,8 +150,9 @@ function splitHighlightMetrics(text: string): TextSegment[] {
   }
 
   .section-header {
-    margin-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
-    max-width: 68ch;
+    margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+    max-width: 920px;
+    margin-inline: auto;
   }
 
   .section-header .text-section {
@@ -233,61 +163,12 @@ function splitHighlightMetrics(text: string): TextSegment[] {
   .section-subtitle {
     color: var(--text-secondary, #94a3b8);
     font-size: 1.05rem;
+    max-width: 62ch;
   }
 
-  /* Dual-Track Editorial Grid */
-  .experience-tracks {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.5rem, 4vw, 3.5rem);
-    align-items: start;
-  }
-
-  @media (min-width: 1024px) {
-    .experience-tracks {
-      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-      gap: clamp(2rem, 3vw, 3rem);
-    }
-  }
-
-  .track-header {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    margin-bottom: 1.75rem;
-    padding-bottom: 0.85rem;
-    border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
-  }
-
-  .track-badge {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .track-badge--cyan {
-    background: var(--accent-cyan, #38bdf8);
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
-  }
-
-  .track-badge--amber {
-    background: var(--accent-amber, #f59e0b);
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.65);
-  }
-
-  .track-title {
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--text-primary, #f8fafc);
-    letter-spacing: -0.01em;
-  }
-
-  .track-count {
-    margin-left: auto;
-    color: var(--text-muted, #64748b);
-    font-size: 0.75rem;
+  .experience-track-shell {
+    max-width: 920px;
+    margin-inline: auto;
   }
 
   /* Timeline Track & Depth-Trace Spine */
@@ -295,10 +176,10 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     position: relative;
     list-style: none;
     margin: 0;
-    padding: 0 0 0 2.25rem;
+    padding: 0 0 0 2.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 2rem;
     --timeline-progress: 0;
   }
 
@@ -321,24 +202,12 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     transform-origin: top;
     transform: scaleY(var(--timeline-progress, 0));
     will-change: transform;
-  }
-
-  .timeline-track--cyan .timeline-spine-beam {
     background: linear-gradient(
       to bottom,
       rgba(56, 189, 248, 0.95),
       rgba(59, 130, 246, 0.85)
     );
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
-  }
-
-  .timeline-track--amber .timeline-spine-beam {
-    background: linear-gradient(
-      to bottom,
-      rgba(245, 158, 11, 0.95),
-      rgba(251, 191, 36, 0.75)
-    );
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
   }
 
   /* Timeline Item & Milestone Node */
@@ -348,8 +217,8 @@ function splitHighlightMetrics(text: string): TextSegment[] {
 
   .timeline-node {
     position: absolute;
-    left: -2.25rem;
-    top: 1.35rem;
+    left: -2.5rem;
+    top: 1.45rem;
     width: 20px;
     height: 20px;
     display: grid;
@@ -378,27 +247,15 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     pointer-events: none;
   }
 
-  .timeline-track--cyan .timeline-item.is-ignited .timeline-node-core {
+  .timeline-item.is-ignited .timeline-node-core {
     background: var(--accent-cyan, #38bdf8);
     border-color: #e0f2fe;
     box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
     transform: scale(1.08);
   }
 
-  .timeline-track--amber .timeline-item.is-ignited .timeline-node-core {
-    background: var(--accent-amber, #f59e0b);
-    border-color: #fef3c7;
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
-    transform: scale(1.08);
-  }
-
-  .timeline-track--cyan .timeline-item.is-ignited .timeline-node-pulse {
+  .timeline-item.is-ignited .timeline-node-pulse {
     border: 1.5px solid rgba(56, 189, 248, 0.75);
-    animation: node-ignite-pulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .timeline-track--amber .timeline-item.is-ignited .timeline-node-pulse {
-    border: 1.5px solid rgba(245, 158, 11, 0.75);
     animation: node-ignite-pulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
@@ -415,7 +272,7 @@ function splitHighlightMetrics(text: string): TextSegment[] {
 
   /* Timeline Card + Zero-JS Safe Progressive Reveal */
   .timeline-card {
-    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    padding: clamp(1.35rem, 2.5vw, 1.85rem);
     border-radius: var(--radius-card, 18px);
     background: var(--surface-1, rgba(12, 18, 32, 0.72));
     border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
@@ -428,18 +285,9 @@ function splitHighlightMetrics(text: string): TextSegment[] {
       box-shadow 0.25s ease;
   }
 
-  .timeline-card--compact {
-    padding: clamp(1.1rem, 2vw, 1.375rem);
-  }
-
-  .timeline-track--cyan .timeline-card:hover {
+  .timeline-card:hover {
     border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
     box-shadow: var(--glow-cyan, 0 0 28px rgba(56, 189, 248, 0.22));
-  }
-
-  .timeline-track--amber .timeline-card:hover {
-    border-color: var(--border-amber, rgba(245, 158, 11, 0.35));
-    box-shadow: var(--glow-amber, 0 0 24px rgba(245, 158, 11, 0.2));
   }
 
   .experience-section.will-reveal .timeline-item:not(.is-visible) .timeline-card {
@@ -467,16 +315,8 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     align-items: center;
     flex-wrap: wrap;
     gap: 0.4rem;
-    color: var(--text-secondary, #94a3b8);
-    font-size: 0.75rem;
-  }
-
-  .timeline-track--cyan .card-dates {
     color: var(--accent-cyan, #38bdf8);
-  }
-
-  .timeline-track--amber .card-dates {
-    color: var(--accent-amber, #f59e0b);
+    font-size: 0.75rem;
   }
 
   .present-pill {
@@ -544,11 +384,7 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     font-size: 0.95rem;
     font-weight: 500;
     color: var(--accent-cyan, #38bdf8);
-    margin-bottom: 0.95rem;
-  }
-
-  .card-org--amber {
-    color: var(--accent-amber, #f59e0b);
+    margin-bottom: 1rem;
   }
 
   /* Highlights & Impact Metric Chips */
@@ -566,7 +402,7 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     padding-left: 1.05rem;
     color: var(--text-secondary, #94a3b8);
     font-size: 0.95rem;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .highlight-item::before {
@@ -578,10 +414,6 @@ function splitHighlightMetrics(text: string): TextSegment[] {
     height: 5px;
     border-radius: 50%;
     background: rgba(56, 189, 248, 0.7);
-  }
-
-  .timeline-track--amber .highlight-item::before {
-    background: rgba(245, 158, 11, 0.75);
   }
 
   .metric-chip {

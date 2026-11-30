@@ -1,0 +1,240 @@
+---
+import portfolioData from "../../data/portfolio.json";
+import { sanitizeUrl } from "../../utils/security";
+
+interface PublicationItem {
+  id: string;
+  title: string;
+  publisher: string;
+  venue: string;
+  conferenceDates: string;
+  conferenceLocation: string;
+  publishedDate: string;
+  doi: string;
+  publicationUrl: string;
+  displayOrder: number;
+}
+
+const publications = portfolioData.publications as PublicationItem[];
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatPubDate(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return dateFormatter.format(parsed);
+}
+---
+
+<section id="publications" class="publications-section" aria-labelledby="publications-heading">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">07 // PUBLICATIONS</p>
+      <h2 id="publications-heading" class="text-section">
+        Peer-Reviewed Research
+      </h2>
+    </header>
+
+    <div class="pub-list">
+      {publications.map((pub) => {
+        const safePubUrl = sanitizeUrl(pub.publicationUrl);
+        const safeDoiUrl = pub.doi ? sanitizeUrl(`https://doi.org/${pub.doi}`) : null;
+
+        return (
+          <article class="pub-card glass-panel">
+            <div class="pub-main">
+              <div class="pub-top-row">
+                <span class="pub-publisher text-mono">{pub.publisher}</span>
+              </div>
+              <h3 class="pub-title">{pub.title}</h3>
+              <p class="pub-meta">
+                <span>{pub.venue}</span>
+                <span class="pub-sep" aria-hidden="true">·</span>
+                <span>{pub.conferenceLocation}</span>
+                <span class="pub-sep" aria-hidden="true">·</span>
+                <span>{formatPubDate(pub.publishedDate)}</span>
+              </p>
+            </div>
+
+            {(safePubUrl || safeDoiUrl) && (
+              <div class="pub-actions">
+                {safePubUrl && (
+                  <a
+                    href={safePubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ieee-btn"
+                  >
+                    Read on IEEE Xplore ↗
+                  </a>
+                )}
+                {safeDoiUrl && (
+                  <a
+                    href={safeDoiUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="doi-link text-mono"
+                  >
+                    DOI ↗
+                  </a>
+                )}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .publications-section {
+    position: relative;
+    padding: var(--section-gap) 0;
+    overflow-x: clip;
+  }
+
+  .section-header {
+    max-width: 720px;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .section-header .text-section {
+    margin-top: 0.6rem;
+  }
+
+  .pub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .pub-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.35rem, 3vw, 1.85rem);
+    border-radius: var(--radius-card, 18px);
+    background: var(--surface-1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 12px 34px rgba(2, 5, 12, 0.52);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .pub-card:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 14px 38px rgba(2, 5, 12, 0.65), 0 0 26px rgba(56, 189, 248, 0.14);
+  }
+
+  .pub-main {
+    flex: 1 1 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .pub-top-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .pub-publisher {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent-cyan);
+    padding: 0.22rem 0.65rem;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+  }
+
+  .pub-title {
+    font-size: clamp(1.18rem, 2vw, 1.48rem);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .pub-meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .pub-sep {
+    color: var(--text-muted);
+  }
+
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .ieee-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ieee-btn:hover {
+    background: rgba(56, 189, 248, 0.24);
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+  }
+
+  .doi-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(6, 13, 31, 0.72);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .doi-link:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pub-card,
+    .ieee-btn,
+    .doi-link {
+      transition: none;
+    }
+  }
+</style>

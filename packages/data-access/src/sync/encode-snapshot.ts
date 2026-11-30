@@ -125,6 +125,8 @@ export function encodePortfolioSnapshot(raw: PortfolioSnapshot): {
         id: item.id,
         slug: item.slug.trim(),
         title: item.title.trim(),
+        summary: item.summary.trim(),
+        markerLabel: normalizeOptionalString(item.markerLabel),
         problemStatement: item.problemStatement.trim(),
         solutionSummary: item.solutionSummary.trim(),
         impactSummary: item.impactSummary.trim(),
