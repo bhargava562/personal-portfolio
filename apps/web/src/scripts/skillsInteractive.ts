@@ -1,5 +1,10 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
 const VIEWPORT_MARGIN = 12;
 const DIALOGUE_GAP = 10;
+const RESIZE_DEBOUNCE_MS = 120;
+
+const lifecycle = createSingletonLifecycle();
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -17,15 +22,24 @@ export function initSkillsInteractive(): () => void {
     return () => {};
   }
 
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const section = document.getElementById("skills");
   if (!section) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
-  let cleanedUp = false;
   let scrollRafId: number | null = null;
-  let radarObserver: IntersectionObserver | null = null;
-  const cleanups: Array<() => void> = [];
+  let resizeTimerId: number | null = null;
+
+  const cancelScrollRaf = (): void => {
+    if (scrollRafId !== null) {
+      window.cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+    }
+  };
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -106,26 +120,26 @@ export function initSkillsInteractive(): () => void {
   };
 
   for (const chip of chips) {
-    const onMouseEnter = () => {
+    const onMouseEnter = (): void => {
       if (pinnedChip && pinnedChip !== chip) return;
       showDialogue(chip);
     };
 
-    const onMouseLeave = () => {
+    const onMouseLeave = (): void => {
       if (pinnedChip === chip) return;
       hideDialogue(false);
     };
 
-    const onFocus = () => {
+    const onFocus = (): void => {
       showDialogue(chip);
     };
 
-    const onBlur = () => {
+    const onBlur = (): void => {
       if (pinnedChip === chip) return;
       hideDialogue(false);
     };
 
-    const onClick = (event: MouseEvent) => {
+    const onClick = (event: MouseEvent): void => {
       event.stopPropagation();
       if (pinnedChip === chip) {
         pinnedChip = null;
@@ -136,19 +150,11 @@ export function initSkillsInteractive(): () => void {
       }
     };
 
-    chip.addEventListener("mouseenter", onMouseEnter);
-    chip.addEventListener("mouseleave", onMouseLeave);
-    chip.addEventListener("focus", onFocus);
-    chip.addEventListener("blur", onBlur);
-    chip.addEventListener("click", onClick);
-
-    cleanups.push(() => {
-      chip.removeEventListener("mouseenter", onMouseEnter);
-      chip.removeEventListener("mouseleave", onMouseLeave);
-      chip.removeEventListener("focus", onFocus);
-      chip.removeEventListener("blur", onBlur);
-      chip.removeEventListener("click", onClick);
-    });
+    chip.addEventListener("mouseenter", onMouseEnter, { signal, passive: true });
+    chip.addEventListener("mouseleave", onMouseLeave, { signal, passive: true });
+    chip.addEventListener("focus", onFocus, { signal, passive: true });
+    chip.addEventListener("blur", onBlur, { signal, passive: true });
+    chip.addEventListener("click", onClick, { signal, passive: true });
   }
 
   // 2. Readiness Matrix Bidirectional Sync + Active Domain Focus Card
@@ -182,14 +188,15 @@ export function initSkillsInteractive(): () => void {
     if (!matchedRow) return;
 
     const score = clamp(Number(matchedRow.dataset.score ?? "0") || 0, 0, 100);
-    const tone = matchedRow.dataset.tierTone ?? "cyan";
+    const rawTone = matchedRow.dataset.tierTone ?? "cyan";
+    const safeTone = /^[a-z0-9-]+$/i.test(rawTone) ? rawTone : "cyan";
 
     if (detailNameEl) {
       detailNameEl.textContent = matchedRow.dataset.domain ?? "";
     }
     if (detailTierEl) {
       detailTierEl.textContent = matchedRow.dataset.tier ?? "";
-      detailTierEl.className = `tier-badge tier-badge--${tone} text-mono`;
+      detailTierEl.className = `tier-badge tier-badge--${safeTone} text-mono`;
     }
     if (detailTakeawayEl) {
       detailTakeawayEl.textContent = matchedRow.dataset.takeaway ?? "";
@@ -224,9 +231,9 @@ export function initSkillsInteractive(): () => void {
     const idx = el.getAttribute("data-axis-index");
     if (idx === null) return;
 
-    const activate = () => setActiveAxis(idx);
+    const activate = (): void => setActiveAxis(idx);
 
-    const onKeyDown = (event: Event) => {
+    const onKeyDown = (event: Event): void => {
       const kbEvent = event as KeyboardEvent;
       if (kbEvent.key === "Enter" || kbEvent.key === " ") {
         kbEvent.preventDefault();
@@ -234,17 +241,10 @@ export function initSkillsInteractive(): () => void {
       }
     };
 
-    el.addEventListener("mouseenter", activate);
-    el.addEventListener("focus", activate);
-    el.addEventListener("click", activate);
-    el.addEventListener("keydown", onKeyDown);
-
-    cleanups.push(() => {
-      el.removeEventListener("mouseenter", activate);
-      el.removeEventListener("focus", activate);
-      el.removeEventListener("click", activate);
-      el.removeEventListener("keydown", onKeyDown);
-    });
+    el.addEventListener("mouseenter", activate, { signal, passive: true });
+    el.addEventListener("focus", activate, { signal, passive: true });
+    el.addEventListener("click", activate, { signal, passive: true });
+    el.addEventListener("keydown", onKeyDown, { signal, passive: false });
   };
 
   for (const group of axisGroups) bindAxisElement(group);
@@ -264,21 +264,49 @@ export function initSkillsInteractive(): () => void {
     }
   };
 
-  const onViewportMove = (): void => {
-    if (cleanedUp || !activeChip || !dialogue || dialogue.hidden) return;
+  const onViewportScroll = (): void => {
+    if (life.isDisposed() || document.hidden || !activeChip || !dialogue || dialogue.hidden) {
+      return;
+    }
     if (scrollRafId !== null) return;
     scrollRafId = window.requestAnimationFrame(() => {
       scrollRafId = null;
-      if (!cleanedUp && activeChip && dialogue && !dialogue.hidden) {
+      if (!life.isDisposed() && !document.hidden && activeChip && dialogue && !dialogue.hidden) {
         positionDialogue(activeChip);
       }
     });
   };
 
-  document.addEventListener("click", onDocumentClick);
-  document.addEventListener("keydown", onKeyDown);
-  window.addEventListener("scroll", onViewportMove, { passive: true });
-  window.addEventListener("resize", onViewportMove, { passive: true });
+  const onViewportResize = (): void => {
+    if (life.isDisposed() || document.hidden || !activeChip || !dialogue || dialogue.hidden) {
+      return;
+    }
+    life.clearTimeout(resizeTimerId);
+    resizeTimerId = life.setTimeout(() => {
+      resizeTimerId = null;
+      if (!life.isDisposed() && !document.hidden && activeChip && dialogue && !dialogue.hidden) {
+        positionDialogue(activeChip);
+      }
+    }, RESIZE_DEBOUNCE_MS);
+  };
+
+  const onVisibilityChange = (): void => {
+    if (document.hidden) {
+      cancelScrollRaf();
+      life.clearTimeout(resizeTimerId);
+      resizeTimerId = null;
+      return;
+    }
+    if (activeChip && dialogue && !dialogue.hidden) {
+      positionDialogue(activeChip);
+    }
+  };
+
+  document.addEventListener("click", onDocumentClick, { signal, passive: true });
+  document.addEventListener("keydown", onKeyDown, { signal, passive: true });
+  window.addEventListener("scroll", onViewportScroll, { signal, passive: true });
+  window.addEventListener("resize", onViewportResize, { signal, passive: true });
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
 
   // 4. Radar scroll-reveal
   const radarPanel = document.getElementById("readiness-radar-panel");
@@ -286,13 +314,12 @@ export function initSkillsInteractive(): () => void {
     if (reducedMotionQuery.matches || typeof IntersectionObserver === "undefined") {
       radarPanel.classList.add("is-revealed");
     } else {
-      radarObserver = new IntersectionObserver(
+      const radarObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) {
               radarPanel.classList.add("is-revealed");
-              radarObserver?.disconnect();
-              radarObserver = null;
+              radarObserver.disconnect();
               break;
             }
           }
@@ -300,33 +327,18 @@ export function initSkillsInteractive(): () => void {
         { threshold: 0.2 }
       );
       radarObserver.observe(radarPanel);
+      life.observe(radarObserver);
     }
   }
 
-  return () => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-
-    if (scrollRafId !== null) {
-      window.cancelAnimationFrame(scrollRafId);
-      scrollRafId = null;
-    }
-
-    if (radarObserver) {
-      radarObserver.disconnect();
-      radarObserver = null;
-    }
-
-    for (const fn of cleanups) {
-      fn();
-    }
-    cleanups.length = 0;
-
-    document.removeEventListener("click", onDocumentClick);
-    document.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("scroll", onViewportMove);
-    window.removeEventListener("resize", onViewportMove);
-
+  life.onCleanup(() => {
+    cancelScrollRaf();
+    resizeTimerId = null;
     hideDialogue(true);
-  };
+    chips.length = 0;
+    axisGroups.length = 0;
+    readinessRows.length = 0;
+  });
+
+  return life.dispose;
 }

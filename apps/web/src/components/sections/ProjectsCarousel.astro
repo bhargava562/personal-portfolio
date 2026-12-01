@@ -1,6 +1,6 @@
 ---
 import portfolioData from "../../data/portfolio.json";
-import { sanitizeUrl } from "../../utils/security";
+import { sanitizeHttpUrl } from "../../utils/security";
 
 type ProjectRecord = (typeof portfolioData.projects)[number] & {
   screenshotUrl?: string | null;
@@ -29,10 +29,10 @@ const totalProjects = String(projects.length).padStart(2, "0");
       <div class="carousel-viewport">
         <div id="projects-track" class="carousel-track">
           {projects.map((project, index) => {
-            const safeGithub = sanitizeUrl(project.githubUrl);
-            const safeLive = sanitizeUrl(project.liveUrl);
-            const safeVideo = sanitizeUrl(project.videoUrl);
-            const safeMedia = sanitizeUrl(project.screenshotUrl ?? project.imageUrl);
+            const safeGithub = sanitizeHttpUrl(project.githubUrl);
+            const safeLive = sanitizeHttpUrl(project.liveUrl);
+            const safeVideo = sanitizeHttpUrl(project.videoUrl);
+            const safeMedia = sanitizeHttpUrl(project.screenshotUrl ?? project.imageUrl);
             const slideNum = String(index + 1).padStart(2, "0");
             const drawerId = `case-details-${project.id}`;
 
@@ -56,6 +56,8 @@ const totalProjects = String(projects.length).padStart(2, "0");
                         <img
                           src={safeMedia}
                           alt={project.title}
+                          width="1200"
+                          height="750"
                           loading="lazy"
                           decoding="async"
                           class="project-screenshot"
@@ -224,7 +226,9 @@ const totalProjects = String(projects.length).padStart(2, "0");
 
 <style>
   .projects-section {
-    padding-block: var(--section-gap, clamp(5rem, 10vw, 8.5rem));
+    padding-block: var(--section-gap);
+    margin-block: 0;
+    min-height: auto;
     overflow-x: clip;
   }
 
@@ -435,7 +439,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
     font-size: 0.75rem;
     font-weight: 500;
     text-decoration: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: none;
   }
 
   .project-link--primary {
@@ -464,7 +468,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
     font-size: 0.75rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    transition: none;
   }
 
   .case-toggle-btn:hover,
@@ -487,7 +491,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
   .case-drawer {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: none;
   }
 
   .case-drawer.is-expanded {
@@ -497,7 +501,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
   .case-drawer-inner {
     overflow: hidden;
     visibility: hidden;
-    transition: visibility 320ms;
+    transition: none;
   }
 
   .case-drawer.is-expanded .case-drawer-inner {
@@ -583,7 +587,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
     font-family: var(--font-mono);
     font-size: 1rem;
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition: opacity 0.2s ease;
   }
 
   .carousel-btn:hover:not(:disabled) {
@@ -607,7 +611,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
+    min-width: 44px;
     min-height: 44px;
     padding: 0 4px;
     border: none;
@@ -621,7 +625,7 @@ const totalProjects = String(projects.length).padStart(2, "0");
     height: 4px;
     border-radius: 999px;
     background: rgba(148, 163, 184, 0.28);
-    transition: width 0.25s ease, background-color 0.25s ease;
+    transition: none;
   }
 
   .carousel-dot.is-active .carousel-dot-bar {

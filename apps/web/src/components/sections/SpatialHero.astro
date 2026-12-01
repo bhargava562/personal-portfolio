@@ -1,14 +1,23 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
 import portfolioData from "../../data/portfolio.json";
 
 const { profile } = portfolioData;
 
+let hasPortraitPhoto = false;
+try {
+  hasPortraitPhoto = fs.existsSync(path.resolve("public/images/profile-photo.webp"));
+} catch {
+  hasPortraitPhoto = false;
+}
+
 const orbitIcons = [
-  { src: "/icons/orbit-java.png", label: "Java", theme: "warm" },
-  { src: "/icons/orbit-laptop.png", label: "Systems", theme: "cyan" },
-  { src: "/icons/orbit-gemini.png", label: "Gemini", theme: "cyan" },
-  { src: "/icons/orbit-claude.png", label: "Claude", theme: "warm" },
-  { src: "/icons/orbit-react.png", label: "React", theme: "cyan" },
+  { src: "/icons/orbit-java.webp", label: "Java", theme: "warm" },
+  { src: "/icons/orbit-laptop.webp", label: "Systems", theme: "cyan" },
+  { src: "/icons/orbit-gemini.webp", label: "Gemini", theme: "cyan" },
+  { src: "/icons/orbit-claude.webp", label: "Claude", theme: "warm" },
+  { src: "/icons/orbit-react.webp", label: "React", theme: "cyan" },
 ];
 ---
 
@@ -69,6 +78,7 @@ const orbitIcons = [
                         class={`orbit-icon orbit-icon--${icon.theme}`}
                         width="64"
                         height="64"
+                        fetchpriority="high"
                         decoding="async"
                       />
                     </span>
@@ -92,16 +102,25 @@ const orbitIcons = [
             <span class="corner-bracket corner-bracket--br" aria-hidden="true"></span>
 
             <div class="portrait-media">
-              <img
-                id="profile-portrait-img"
-                class="portrait-img"
-                src="/images/profile-photo.webp"
-                alt={profile.fullName}
-                decoding="async"
-                fetchpriority="high"
-              />
+              {hasPortraitPhoto && (
+                <img
+                  id="profile-portrait-img"
+                  class="portrait-img"
+                  src="/images/profile-photo.webp"
+                  alt={profile.fullName}
+                  width="380"
+                  height="475"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              )}
 
-              <div id="profile-portrait-fallback" class="portrait-fallback" aria-hidden="true" hidden>
+              <div
+                id="profile-portrait-fallback"
+                class="portrait-fallback"
+                aria-hidden="true"
+                hidden={hasPortraitPhoto}
+              >
                 <svg class="holo-silhouette" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
                     <linearGradient id="holo-grad" x1="100" y1="20" x2="100" y2="230" gradientUnits="userSpaceOnUse">
@@ -300,12 +319,13 @@ const orbitIcons = [
 
   .hero-hook {
     width: 100%;
+    min-width: 0;
     max-width: 54ch;
     margin-bottom: 1.75rem;
     color: var(--text-secondary, #94a3b8);
     font-size: clamp(0.95rem, 1.15vw, 1.125rem);
     line-height: 1.6;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   .hero-hook strong {
@@ -333,12 +353,7 @@ const orbitIcons = [
     font-size: 0.9375rem;
     font-weight: 500;
     text-decoration: none;
-    transition:
-      transform 0.2s ease,
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      box-shadow 0.2s ease,
-      color 0.2s ease;
+    transition: transform 0.2s ease;
   }
 
   .hero-cta--primary {
@@ -376,8 +391,10 @@ const orbitIcons = [
   }
 
   .credential-strip {
+    max-width: 100%;
     color: var(--text-muted, #64748b);
     letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
   }
 
   /* Right Column: Portrait Stage + Boxless 5-Icon Revolving Orbit */
@@ -402,6 +419,14 @@ const orbitIcons = [
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  @media (max-width: 420px) {
+    .orbit-assembly {
+      --orbit-size: min(244px, calc(100vw - 68px));
+      --orbit-radius: calc(var(--orbit-size) * 0.5);
+      --icon-size: 40px;
+    }
   }
 
   .orbit-tilt-plane {

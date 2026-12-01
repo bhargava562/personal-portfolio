@@ -1,9 +1,13 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
 const LERP_EASE = 0.18;
 const SNAP_THRESHOLD = 0.1;
 
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], .orbit-badge, [data-cursor="interactive"]';
-const INPUT_SELECTOR = 'input, textarea, select, [contenteditable]';
+const INPUT_SELECTOR = "input, textarea, select, [contenteditable]";
+
+const lifecycle = createSingletonLifecycle();
 
 function isIntroDismissed(): boolean {
   if (document.documentElement.classList.contains("intro-seen")) {
@@ -25,22 +29,24 @@ export function initCustomCursor(): () => void {
     return () => {};
   }
 
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const cursorEl = document.getElementById("custom-cursor");
   if (!cursorEl) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const pointerFineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   if (!pointerFineQuery.matches || reducedMotionQuery.matches) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
-  let cleanedUp = false;
   let rafId: number | null = null;
-  let introObserver: MutationObserver | null = null;
-
   let introReady = isIntroDismissed();
   let hasPointerPos = false;
   let targetX = 0;
@@ -59,9 +65,17 @@ export function initCustomCursor(): () => void {
     cursorEl.classList.remove("is-visible", "is-interactive", "is-pressed");
   };
 
+  const canAnimate = (): boolean =>
+    !life.isDisposed() &&
+    !document.hidden &&
+    introReady &&
+    hasPointerPos &&
+    pointerFineQuery.matches &&
+    !reducedMotionQuery.matches;
+
   const tick = (): void => {
     rafId = null;
-    if (cleanedUp || document.hidden || !introReady || !hasPointerPos) {
+    if (!canAnimate()) {
       return;
     }
 
@@ -83,14 +97,14 @@ export function initCustomCursor(): () => void {
   };
 
   const ensureRaf = (): void => {
-    if (cleanedUp || rafId !== null || document.hidden || !introReady || !hasPointerPos) {
+    if (rafId !== null || !canAnimate()) {
       return;
     }
     rafId = window.requestAnimationFrame(tick);
   };
 
   const onPointerMove = (event: PointerEvent): void => {
-    if (cleanedUp) return;
+    if (life.isDisposed()) return;
     if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") {
       return;
     }
@@ -127,12 +141,12 @@ export function initCustomCursor(): () => void {
   };
 
   const onMouseDown = (): void => {
-    if (cleanedUp || !introReady) return;
+    if (life.isDisposed() || !introReady) return;
     cursorEl.classList.add("is-pressed");
   };
 
   const onMouseUp = (): void => {
-    if (cleanedUp) return;
+    if (life.isDisposed()) return;
     cursorEl.classList.remove("is-pressed");
   };
 
@@ -144,66 +158,49 @@ export function initCustomCursor(): () => void {
   const onVisibilityChange = (): void => {
     if (document.hidden) {
       stopRaf();
-    } else if (introReady && hasPointerPos) {
+    } else if (canAnimate()) {
       ensureRaf();
     }
   };
 
-  const cleanup = (): void => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-
-    stopRaf();
-    hideCursor();
-
-    if (introObserver) {
-      introObserver.disconnect();
-      introObserver = null;
-    }
-
-    document.removeEventListener("pointermove", onPointerMove);
-    document.removeEventListener("mousedown", onMouseDown);
-    document.removeEventListener("mouseup", onMouseUp);
-    document.documentElement.removeEventListener("mouseleave", onPointerOut);
-    window.removeEventListener("blur", onPointerOut);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    pointerFineQuery.removeEventListener("change", onEnvironmentChange);
-    reducedMotionQuery.removeEventListener("change", onEnvironmentChange);
-  };
-
   const onEnvironmentChange = (): void => {
     if (!pointerFineQuery.matches || reducedMotionQuery.matches) {
-      cleanup();
+      life.dispose();
     }
   };
+
+  life.onCleanup(() => {
+    stopRaf();
+    hideCursor();
+  });
 
   if (!introReady) {
     hideCursor();
     const introEl = document.getElementById("iceberg-intro");
     if (introEl && typeof MutationObserver !== "undefined") {
-      introObserver = new MutationObserver(() => {
+      const introObserver = new MutationObserver(() => {
         if (isIntroDismissed()) {
           introReady = true;
-          introObserver?.disconnect();
-          introObserver = null;
-          if (hasPointerPos) {
+          introObserver.disconnect();
+          if (hasPointerPos && !document.hidden) {
             cursorEl.classList.add("is-visible");
             ensureRaf();
           }
         }
       });
       introObserver.observe(introEl, { attributes: true, attributeFilter: ["class"] });
+      life.observe(introObserver);
     }
   }
 
-  document.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.addEventListener("mousedown", onMouseDown, { passive: true });
-  document.addEventListener("mouseup", onMouseUp, { passive: true });
-  document.documentElement.addEventListener("mouseleave", onPointerOut);
-  window.addEventListener("blur", onPointerOut);
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  pointerFineQuery.addEventListener("change", onEnvironmentChange);
-  reducedMotionQuery.addEventListener("change", onEnvironmentChange);
+  document.addEventListener("pointermove", onPointerMove, { signal, passive: true });
+  document.addEventListener("mousedown", onMouseDown, { signal, passive: true });
+  document.addEventListener("mouseup", onMouseUp, { signal, passive: true });
+  document.documentElement.addEventListener("mouseleave", onPointerOut, { signal, passive: true });
+  window.addEventListener("blur", onPointerOut, { signal, passive: true });
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
+  pointerFineQuery.addEventListener("change", onEnvironmentChange, { signal, passive: true });
+  reducedMotionQuery.addEventListener("change", onEnvironmentChange, { signal, passive: true });
 
-  return cleanup;
+  return life.dispose;
 }

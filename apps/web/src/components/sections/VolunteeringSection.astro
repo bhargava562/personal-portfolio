@@ -147,24 +147,16 @@ function computeDurationLabel(
 
 <style>
   .volunteering-section {
-    padding-block: clamp(3.5rem, 7vw, 6rem);
+    padding-block: var(--section-gap, clamp(2.75rem, 5vw, 4.25rem));
+    margin-block: 0;
+    min-height: auto;
     position: relative;
     overflow-x: clip;
   }
 
   .section-header {
-    margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+    margin-bottom: 2rem;
     max-width: 68ch;
-  }
-
-  .section-header .text-section {
-    margin-top: 0.625rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .section-subtitle {
-    color: var(--text-secondary, #94a3b8);
-    font-size: 1.05rem;
   }
 
   .zigzag-shell {
@@ -266,11 +258,7 @@ function computeDurationLabel(
     border-radius: 2px;
     background: var(--bg-void, #03050a);
     border: 2px solid rgba(245, 158, 11, 0.55);
-    transition:
-      background-color 0.35s ease,
-      border-color 0.35s ease,
-      box-shadow 0.35s ease,
-      transform 0.35s ease;
+    transition: transform 0.35s ease;
   }
 
   .zigzag-beacon-pulse {
@@ -423,11 +411,7 @@ function computeDurationLabel(
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     overflow: hidden;
-    transition:
-      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.25s ease,
-      box-shadow 0.25s ease;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .card-top-accent {

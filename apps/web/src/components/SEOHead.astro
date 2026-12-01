@@ -1,4 +1,6 @@
 ---
+import { sanitizeHttpUrl } from "../utils/security";
+
 export interface Props {
   title?: string;
   description?: string;
@@ -12,7 +14,7 @@ const {
   title = "Bhargava A — Backend, AI & Systems Software Engineer",
   description = "Backend, AI & Systems-focused Software Engineering student. Building resilient backend services, multi-agent pipelines, and edge architectures with Java, Python, TypeScript, Spring Boot, FastAPI, and Astro.",
   canonicalUrl,
-  ogImage = "/og-image.png",
+  ogImage = "/hero-orbital.webp",
   ogType = "profile",
   jsonLd,
 } = Astro.props;
@@ -20,8 +22,12 @@ const {
 // Determine clean canonical URL without query parameters or hashes
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, "") : "https://bhargavaa.dev";
 const cleanPathname = Astro.url.pathname.replace(/\/$/, "") || "/";
-const resolvedCanonical = canonicalUrl || `${siteUrl}${cleanPathname === "/" ? "" : cleanPathname}`;
-const resolvedOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
+const defaultCanonical = `${siteUrl}${cleanPathname === "/" ? "" : cleanPathname}`;
+const resolvedCanonical = sanitizeHttpUrl(canonicalUrl) || defaultCanonical;
+const safeOgImageInput = sanitizeHttpUrl(ogImage) || "/hero-orbital.webp";
+const resolvedOgImage = safeOgImageInput.startsWith("http")
+  ? safeOgImageInput
+  : `${siteUrl}${safeOgImageInput.startsWith("/") ? safeOgImageInput : `/${safeOgImageInput}`}`;
 
 // Default High-Fidelity Schema.org ProfilePage + Person JSON-LD
 const defaultPersonSchema = {
@@ -86,7 +92,10 @@ const defaultPersonSchema = {
 const activeJsonLd = jsonLd || defaultPersonSchema;
 
 // XSS-safe serialization for embedded JSON-LD scripts
-const serializedJsonLd = JSON.stringify(activeJsonLd).replace(/</g, "\\u003c");
+const serializedJsonLd = JSON.stringify(activeJsonLd)
+  .replace(/</g, "\\u003c")
+  .replace(/>/g, "\\u003e")
+  .replace(/&/g, "\\u0026");
 ---
 
 <!-- Core Standard Meta Tags -->

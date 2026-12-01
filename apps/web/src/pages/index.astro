@@ -18,8 +18,10 @@ import PublicationDossier from "../components/sections/PublicationDossier.astro"
 import VolunteeringSection from "../components/sections/VolunteeringSection.astro";
 import ContactBeacon from "../components/sections/ContactBeacon.astro";
 import portfolioData from "../data/portfolio.json";
+import { sanitizeHttpUrl } from "../utils/security";
 
 const { profile } = portfolioData;
+const safeResumeUrl = sanitizeHttpUrl(profile.resumeUrl || "/resume") ?? "/resume";
 ---
 
 <!doctype html>
@@ -49,7 +51,7 @@ const { profile } = portfolioData;
 
     <SpatialBackground />
 
-    <Navbar resumeUrl={profile.resumeUrl || "/resume"} />
+    <Navbar resumeUrl={safeResumeUrl} />
 
     <main id="main-content" tabindex="-1">
       <SpatialHero />

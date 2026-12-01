@@ -1,4 +1,8 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
 const SWIPE_THRESHOLD = 48;
+
+const lifecycle = createSingletonLifecycle();
 
 /**
  * Initializes the multi-color Flashcard Deck Carousel in `#achievements`
@@ -9,15 +13,20 @@ export function initAchievementsDeck(): () => void {
     return () => {};
   }
 
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const deck = document.querySelector<HTMLElement>("[data-achievements-deck]");
   const stage = document.querySelector<HTMLElement>("[data-deck-stage]");
   if (!deck || !stage) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const cards = Array.from(stage.querySelectorAll<HTMLElement>("[data-deck-card]"));
   if (cards.length === 0) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const section = deck.closest("section") ?? document;
@@ -29,9 +38,6 @@ export function initAchievementsDeck(): () => void {
   const total = cards.length;
   const totalLabel = String(total).padStart(2, "0");
   let currentIndex = 0;
-  let cleanedUp = false;
-
-  const cleanups: Array<() => void> = [];
 
   const renderDeck = (nextIndex: number): void => {
     currentIndex = ((nextIndex % total) + total) % total;
@@ -71,26 +77,30 @@ export function initAchievementsDeck(): () => void {
   renderDeck(0);
 
   for (const btn of prevButtons) {
-    const onPrev = () => renderDeck(currentIndex - 1);
-    btn.addEventListener("click", onPrev);
-    cleanups.push(() => btn.removeEventListener("click", onPrev));
+    btn.addEventListener("click", () => renderDeck(currentIndex - 1), {
+      signal,
+      passive: true,
+    });
   }
 
   for (const btn of nextButtons) {
-    const onNext = () => renderDeck(currentIndex + 1);
-    btn.addEventListener("click", onNext);
-    cleanups.push(() => btn.removeEventListener("click", onNext));
+    btn.addEventListener("click", () => renderDeck(currentIndex + 1), {
+      signal,
+      passive: true,
+    });
   }
 
   for (const dot of dots) {
-    const onDotClick = () => {
-      const idx = Number(dot.dataset.index ?? "0");
-      if (!Number.isNaN(idx)) {
-        renderDeck(idx);
-      }
-    };
-    dot.addEventListener("click", onDotClick);
-    cleanups.push(() => dot.removeEventListener("click", onDotClick));
+    dot.addEventListener(
+      "click",
+      () => {
+        const idx = Number(dot.dataset.index ?? "0");
+        if (!Number.isNaN(idx)) {
+          renderDeck(idx);
+        }
+      },
+      { signal, passive: true }
+    );
   }
 
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -102,8 +112,7 @@ export function initAchievementsDeck(): () => void {
       renderDeck(currentIndex + 1);
     }
   };
-  deck.addEventListener("keydown", onKeyDown);
-  cleanups.push(() => deck.removeEventListener("keydown", onKeyDown));
+  deck.addEventListener("keydown", onKeyDown, { signal, passive: false });
 
   let touchStartX: number | null = null;
   let touchStartY: number | null = null;
@@ -134,19 +143,15 @@ export function initAchievementsDeck(): () => void {
     }
   };
 
-  stage.addEventListener("touchstart", onTouchStart, { passive: true });
-  stage.addEventListener("touchend", onTouchEnd, { passive: true });
-  cleanups.push(() => {
-    stage.removeEventListener("touchstart", onTouchStart);
-    stage.removeEventListener("touchend", onTouchEnd);
+  stage.addEventListener("touchstart", onTouchStart, { signal, passive: true });
+  stage.addEventListener("touchend", onTouchEnd, { signal, passive: true });
+
+  life.onCleanup(() => {
+    cards.length = 0;
+    prevButtons.length = 0;
+    nextButtons.length = 0;
+    dots.length = 0;
   });
 
-  return () => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-    for (const fn of cleanups) {
-      fn();
-    }
-    cleanups.length = 0;
-  };
+  return life.dispose;
 }

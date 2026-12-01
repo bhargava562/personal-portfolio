@@ -1,3 +1,7 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
+const lifecycle = createSingletonLifecycle();
+
 /**
  * Initializes the strict single-slide translateX Projects Carousel:
  * - translate3d(-index * 100%, 0, 0) track positioning
@@ -10,11 +14,15 @@ export function initProjectsCarousel(): () => void {
     return () => {};
   }
 
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const root = document.getElementById("projects");
   const shell = root?.querySelector<HTMLElement>(".carousel-shell");
   const track = document.getElementById("projects-track");
   if (!root || !shell || !track) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const slides = Array.from(track.querySelectorAll<HTMLElement>(".project-slide"));
@@ -25,15 +33,15 @@ export function initProjectsCarousel(): () => void {
   const counterEl = document.getElementById("projects-counter");
 
   if (slides.length === 0) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   let activeIndex = 0;
-  const cleanups: Array<() => void> = [];
 
-  const formatTwoDigits = (n: number) => String(n).padStart(2, "0");
+  const formatTwoDigits = (n: number): string => String(n).padStart(2, "0");
 
-  const goToSlide = (index: number) => {
+  const goToSlide = (index: number): void => {
     const bounded = Math.max(0, Math.min(slides.length - 1, index));
     activeIndex = bounded;
 
@@ -66,24 +74,24 @@ export function initProjectsCarousel(): () => void {
   goToSlide(0);
 
   if (prevBtn) {
-    const onPrev = () => goToSlide(activeIndex - 1);
-    prevBtn.addEventListener("click", onPrev);
-    cleanups.push(() => prevBtn.removeEventListener("click", onPrev));
+    prevBtn.addEventListener("click", () => goToSlide(activeIndex - 1), {
+      signal,
+      passive: true,
+    });
   }
 
   if (nextBtn) {
-    const onNext = () => goToSlide(activeIndex + 1);
-    nextBtn.addEventListener("click", onNext);
-    cleanups.push(() => nextBtn.removeEventListener("click", onNext));
+    nextBtn.addEventListener("click", () => goToSlide(activeIndex + 1), {
+      signal,
+      passive: true,
+    });
   }
 
   dots.forEach((dot, index) => {
-    const onDotClick = () => goToSlide(index);
-    dot.addEventListener("click", onDotClick);
-    cleanups.push(() => dot.removeEventListener("click", onDotClick));
+    dot.addEventListener("click", () => goToSlide(index), { signal, passive: true });
   });
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       goToSlide(activeIndex - 1);
@@ -93,20 +101,19 @@ export function initProjectsCarousel(): () => void {
     }
   };
 
-  shell.addEventListener("keydown", onKeyDown);
-  cleanups.push(() => shell.removeEventListener("keydown", onKeyDown));
+  shell.addEventListener("keydown", onKeyDown, { signal, passive: false });
 
   // Horizontal touch swipe (delta > 50px)
   let touchStartX = 0;
   let touchStartY = 0;
 
-  const onTouchStart = (event: TouchEvent) => {
+  const onTouchStart = (event: TouchEvent): void => {
     if (event.touches.length !== 1) return;
     touchStartX = event.touches[0].clientX;
     touchStartY = event.touches[0].clientY;
   };
 
-  const onTouchEnd = (event: TouchEvent) => {
+  const onTouchEnd = (event: TouchEvent): void => {
     if (event.changedTouches.length !== 1) return;
     const dx = event.changedTouches[0].clientX - touchStartX;
     const dy = event.changedTouches[0].clientY - touchStartY;
@@ -119,15 +126,11 @@ export function initProjectsCarousel(): () => void {
     }
   };
 
-  track.addEventListener("touchstart", onTouchStart, { passive: true });
-  track.addEventListener("touchend", onTouchEnd, { passive: true });
-  cleanups.push(() => {
-    track.removeEventListener("touchstart", onTouchStart);
-    track.removeEventListener("touchend", onTouchEnd);
-  });
+  track.addEventListener("touchstart", onTouchStart, { signal, passive: true });
+  track.addEventListener("touchend", onTouchEnd, { signal, passive: true });
 
   caseToggles.forEach((toggle) => {
-    const onToggleClick = () => {
+    const onToggleClick = (): void => {
       const targetId = toggle.getAttribute("aria-controls");
       const drawer = targetId ? document.getElementById(targetId) : null;
       const expanded = toggle.getAttribute("aria-expanded") === "true";
@@ -137,13 +140,14 @@ export function initProjectsCarousel(): () => void {
       drawer?.classList.toggle("is-expanded", nextExpanded);
     };
 
-    toggle.addEventListener("click", onToggleClick);
-    cleanups.push(() => toggle.removeEventListener("click", onToggleClick));
+    toggle.addEventListener("click", onToggleClick, { signal, passive: true });
   });
 
-  return () => {
-    for (const cleanup of cleanups) {
-      cleanup();
-    }
-  };
+  life.onCleanup(() => {
+    slides.length = 0;
+    dots.length = 0;
+    caseToggles.length = 0;
+  });
+
+  return life.dispose;
 }

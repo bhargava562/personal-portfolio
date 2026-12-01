@@ -1,7 +1,10 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
 const DESKTOP_BREAKPOINT = 1024;
 const DESKTOP_PARTICLE_COUNT = 52;
 const MOBILE_PARTICLE_COUNT = 22;
 const MAX_DPR = 1.5;
+const RESIZE_DEBOUNCE_MS = 150;
 
 const LINK_DIST_DESKTOP = 140;
 const LINK_DIST_MOBILE = 105;
@@ -24,6 +27,8 @@ interface DataPulse {
   progress: number;
   speed: number;
 }
+
+const lifecycle = createSingletonLifecycle();
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -72,42 +77,54 @@ export function initSpatialBackground(): () => void {
     return () => {};
   }
 
-  let cleanedUp = false;
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   let animRafId: number | null = null;
   let scrollRafId: number | null = null;
-  let resizeRafId: number | null = null;
-  let introObserver: MutationObserver | null = null;
+  let resizeTimerId: number | null = null;
+
+  const cancelScrollRaf = (): void => {
+    if (scrollRafId !== null) {
+      window.cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+    }
+  };
 
   // Layer 4: --scroll-depth
   const writeScrollDepth = (): void => {
     scrollRafId = null;
-    if (cleanedUp) return;
+    if (life.isDisposed()) return;
     const depth = computeScrollDepth();
     document.documentElement.style.setProperty("--scroll-depth", depth.toFixed(4));
   };
 
   const onScroll = (): void => {
-    if (cleanedUp || scrollRafId !== null) return;
+    if (life.isDisposed() || document.hidden || scrollRafId !== null) return;
     scrollRafId = window.requestAnimationFrame(writeScrollDepth);
   };
 
   writeScrollDepth();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("scroll", onScroll, { signal, passive: true });
+  life.onCleanup(cancelScrollRaf);
 
   // Layer 2: Canvas particle constellation
   const canvas = document.getElementById("spatial-particles") as HTMLCanvasElement | null;
   const ctx = canvas ? canvas.getContext("2d") : null;
 
   if (!canvas || !ctx) {
-    return () => {
-      if (cleanedUp) return;
-      cleanedUp = true;
-      if (scrollRafId !== null) {
-        window.cancelAnimationFrame(scrollRafId);
-        scrollRafId = null;
-      }
-      window.removeEventListener("scroll", onScroll);
-    };
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) {
+          cancelScrollRaf();
+        } else if (!life.isDisposed()) {
+          writeScrollDepth();
+        }
+      },
+      { signal, passive: true }
+    );
+    return life.dispose;
   }
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -123,7 +140,7 @@ export function initSpatialBackground(): () => void {
   const getLinkDist = (width: number): number =>
     width >= DESKTOP_BREAKPOINT ? LINK_DIST_DESKTOP : LINK_DIST_MOBILE;
 
-  let particles: Particle[] = [];
+  const particles: Particle[] = [];
   let pulses: DataPulse[] = [];
 
   const syncParticlePool = (): void => {
@@ -143,10 +160,16 @@ export function initSpatialBackground(): () => void {
     vpHeight = Math.max(1, window.innerHeight);
     dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
-    canvas.width = Math.floor(vpWidth * dpr);
-    canvas.height = Math.floor(vpHeight * dpr);
-    canvas.style.width = `${vpWidth}px`;
-    canvas.style.height = `${vpHeight}px`;
+    const targetWidth = Math.floor(vpWidth * dpr);
+    const targetHeight = Math.floor(vpHeight * dpr);
+
+    // Avoid reallocating the 2D backing store when pixel dimensions are unchanged
+    if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      canvas.style.width = `${vpWidth}px`;
+      canvas.style.height = `${vpHeight}px`;
+    }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     syncParticlePool();
@@ -159,7 +182,7 @@ export function initSpatialBackground(): () => void {
   let pointerY = 0;
 
   const onPointerMove = (event: PointerEvent): void => {
-    if (!pointerFineQuery.matches) return;
+    if (life.isDisposed() || !pointerFineQuery.matches) return;
     if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") {
       return;
     }
@@ -191,7 +214,6 @@ export function initSpatialBackground(): () => void {
           if (distSq > 1 && distSq < cursorDistSq) {
             const dist = Math.sqrt(distSq);
             const falloff = 1 - dist / CURSOR_RADIUS;
-            // Gentle orbital drift + subtle attraction
             const tx = -dy / dist;
             const ty = dx / dist;
             p.x += (tx * 0.35 + (dx / dist) * 0.12) * falloff * p.z;
@@ -310,7 +332,7 @@ export function initSpatialBackground(): () => void {
   };
 
   const canAnimate = (): boolean =>
-    !cleanedUp &&
+    !life.isDisposed() &&
     !document.hidden &&
     !reducedMotionQuery.matches &&
     isIntroDismissed();
@@ -325,7 +347,7 @@ export function initSpatialBackground(): () => void {
   };
 
   const startOrSyncLoop = (): void => {
-    if (cleanedUp) return;
+    if (life.isDisposed()) return;
     if (reducedMotionQuery.matches) {
       stopLoop();
       drawFrame(false);
@@ -341,7 +363,22 @@ export function initSpatialBackground(): () => void {
   };
 
   const onVisibilityChange = (): void => {
-    startOrSyncLoop();
+    if (document.hidden) {
+      stopLoop();
+      cancelScrollRaf();
+      life.clearTimeout(resizeTimerId);
+      resizeTimerId = null;
+      return;
+    }
+    // A debounced resize can be canceled while hidden. Re-sync the canvas once
+    // visible so its backing store and particle pool match the current viewport.
+    resizeCanvas();
+    writeScrollDepth();
+    if (reducedMotionQuery.matches) {
+      drawFrame(false);
+    } else {
+      startOrSyncLoop();
+    }
   };
 
   const onMotionChange = (): void => {
@@ -349,39 +386,47 @@ export function initSpatialBackground(): () => void {
   };
 
   const onResize = (): void => {
-    if (cleanedUp || resizeRafId !== null) return;
-    resizeRafId = window.requestAnimationFrame(() => {
-      resizeRafId = null;
-      if (cleanedUp) return;
+    if (life.isDisposed()) return;
+    life.clearTimeout(resizeTimerId);
+    resizeTimerId = life.setTimeout(() => {
+      resizeTimerId = null;
+      if (life.isDisposed() || document.hidden) return;
       resizeCanvas();
       writeScrollDepth();
       if (reducedMotionQuery.matches) {
         drawFrame(false);
       }
-    });
+    }, RESIZE_DEBOUNCE_MS);
   };
 
   // Observe #iceberg-intro until dismissed so we don't burn rAF behind the intro
   if (!isIntroDismissed()) {
     const introEl = document.getElementById("iceberg-intro");
     if (introEl && typeof MutationObserver !== "undefined") {
-      introObserver = new MutationObserver(() => {
+      const introObserver = new MutationObserver(() => {
         if (isIntroDismissed()) {
-          introObserver?.disconnect();
-          introObserver = null;
+          introObserver.disconnect();
           startOrSyncLoop();
         }
       });
       introObserver.observe(introEl, { attributes: true, attributeFilter: ["class"] });
+      life.observe(introObserver);
     }
   }
 
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("resize", onResize, { passive: true });
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("pointerleave", onPointerLeave);
-  window.addEventListener("blur", onPointerLeave);
-  reducedMotionQuery.addEventListener("change", onMotionChange);
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
+  window.addEventListener("resize", onResize, { signal, passive: true });
+  window.addEventListener("pointermove", onPointerMove, { signal, passive: true });
+  document.documentElement.addEventListener("mouseleave", onPointerLeave, { signal, passive: true });
+  window.addEventListener("blur", onPointerLeave, { signal, passive: true });
+  reducedMotionQuery.addEventListener("change", onMotionChange, { signal, passive: true });
+
+  life.onCleanup(() => {
+    stopLoop();
+    resizeTimerId = null;
+    particles.length = 0;
+    pulses.length = 0;
+  });
 
   // Initial render / start
   if (reducedMotionQuery.matches) {
@@ -390,31 +435,5 @@ export function initSpatialBackground(): () => void {
     startOrSyncLoop();
   }
 
-  return () => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-
-    stopLoop();
-    if (scrollRafId !== null) {
-      window.cancelAnimationFrame(scrollRafId);
-      scrollRafId = null;
-    }
-    if (resizeRafId !== null) {
-      window.cancelAnimationFrame(resizeRafId);
-      resizeRafId = null;
-    }
-
-    if (introObserver) {
-      introObserver.disconnect();
-      introObserver = null;
-    }
-
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", onResize);
-    window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("pointerleave", onPointerLeave);
-    window.removeEventListener("blur", onPointerLeave);
-    reducedMotionQuery.removeEventListener("change", onMotionChange);
-  };
+  return life.dispose;
 }

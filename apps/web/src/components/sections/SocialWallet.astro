@@ -1,6 +1,6 @@
 ---
 import portfolioData from "../../data/portfolio.json";
-import { sanitizeUrl } from "../../utils/security";
+import { sanitizeHttpUrl } from "../../utils/security";
 
 const socialProfiles = portfolioData.socialProfiles;
 const totalProfiles = String(socialProfiles.length).padStart(2, "0");
@@ -21,7 +21,7 @@ const accentPalette = [
 const walletItems = socialProfiles.map((social, index) => ({
   indexLabel: `${String(index + 1).padStart(2, "0")} / ${totalProfiles}`,
   platform: social.platform,
-  href: sanitizeUrl(social.profileUrl) ?? null,
+  href: sanitizeHttpUrl(social.profileUrl) ?? null,
   accent: accentPalette[index % accentPalette.length],
 }));
 
@@ -98,9 +98,12 @@ const firstItem = walletItems[0];
         <div class="wallet-front" aria-hidden="true">
           <img
             id="social-wallet-img"
-            src="/images/social-wallet.png"
+            src="/images/social-wallet.webp"
             alt=""
             class="wallet-front-img"
+            width="610"
+            height="420"
+            loading="lazy"
             decoding="async"
           />
           <div id="social-wallet-fallback" class="wallet-front-fallback" hidden>
@@ -121,10 +124,6 @@ const firstItem = walletItems[0];
     </div>
 
     <div class="wallet-controls">
-      <span id="wallet-counter" class="meta-label wallet-counter" aria-live="polite">
-        {firstItem ? firstItem.indexLabel : "00 / 00"}
-      </span>
-
       <div class="wallet-dots" aria-label="Social profile indicators">
         {walletItems.map((item, idx) => (
           <button
@@ -162,7 +161,9 @@ const firstItem = walletItems[0];
 
 <style>
   .wallet-section {
-    padding-block: var(--section-gap, clamp(5rem, 10vw, 8.5rem));
+    padding-block: var(--section-gap);
+    margin-block: 0;
+    min-height: auto;
     overflow-x: clip;
   }
 
@@ -278,7 +279,7 @@ const firstItem = walletItems[0];
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: url("/images/wallet-card-bg.jpg");
+    background-image: url("/images/wallet-card-bg.webp");
     background-size: cover;
     background-position: center 36%;
     transform: scaleX(-1);
@@ -348,7 +349,7 @@ const firstItem = walletItems[0];
     color: #03050a;
     text-decoration: none;
     box-shadow: 0 0 20px color-mix(in srgb, var(--card-accent, #38bdf8) 32%, transparent);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease;
   }
 
   .wallet-open-link:hover,
@@ -441,7 +442,7 @@ const firstItem = walletItems[0];
     font-family: var(--font-mono);
     font-size: 1rem;
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: none;
   }
 
   .wallet-arrow:hover {
@@ -451,16 +452,11 @@ const firstItem = walletItems[0];
   }
 
   .wallet-controls {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
-  }
-
-  .wallet-counter {
-    color: var(--text-secondary, #94a3b8);
-    letter-spacing: 0.12em;
+    gap: 0.5rem;
   }
 
   .wallet-dots {
@@ -474,7 +470,7 @@ const firstItem = walletItems[0];
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 44px;
     min-height: 44px;
     padding: 0 3px;
     border: none;
@@ -488,7 +484,7 @@ const firstItem = walletItems[0];
     height: 4px;
     border-radius: 999px;
     background: rgba(148, 163, 184, 0.26);
-    transition: width 0.25s ease, background-color 0.25s ease;
+    transition: none;
   }
 
   .wallet-dot.is-active .wallet-dot-bar {

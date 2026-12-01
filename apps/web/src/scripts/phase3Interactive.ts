@@ -1,4 +1,7 @@
 import { initAchievementsDeck } from "./achievementsDeck";
+import { createSingletonLifecycle } from "./lifecycle";
+
+const lifecycle = createSingletonLifecycle();
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
   if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
@@ -10,8 +13,9 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
     }
   }
 
+  let textarea: HTMLTextAreaElement | null = null;
   try {
-    const textarea = document.createElement("textarea");
+    textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.setAttribute("readonly", "");
     textarea.style.position = "fixed";
@@ -19,11 +23,13 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
     textarea.style.pointerEvents = "none";
     document.body.appendChild(textarea);
     textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    if (textarea && textarea.parentNode) {
+      textarea.parentNode.removeChild(textarea);
+    }
   }
 }
 
@@ -37,11 +43,10 @@ export function initPhase3Interactive(): () => void {
     return () => {};
   }
 
-  let cleanedUp = false;
-  const cleanups: Array<() => void> = [];
-  const timeoutIds = new Set<number>();
+  const life = lifecycle.begin();
+  const { signal } = life;
 
-  cleanups.push(initAchievementsDeck());
+  life.onCleanup(initAchievementsDeck());
 
   const copyButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-copy-text]")
@@ -51,52 +56,32 @@ export function initPhase3Interactive(): () => void {
     const originalLabel = btn.dataset.copyLabel ?? btn.textContent?.trim() ?? "Copy";
     let resetTimerId: number | null = null;
 
-    const onCopyClick = async () => {
+    const onCopyClick = async (): Promise<void> => {
       const text = btn.dataset.copyText;
-      if (!text || cleanedUp) return;
+      if (!text || life.isDisposed()) return;
 
       const copied = await copyTextToClipboard(text);
-      if (cleanedUp || !copied) return;
+      if (life.isDisposed() || !copied) return;
 
       btn.textContent = "Copied ✓";
       btn.classList.add("is-copied");
 
-      if (resetTimerId !== null) {
-        window.clearTimeout(resetTimerId);
-        timeoutIds.delete(resetTimerId);
-      }
-
-      resetTimerId = window.setTimeout(() => {
-        if (resetTimerId !== null) {
-          timeoutIds.delete(resetTimerId);
-          resetTimerId = null;
-        }
-        if (!cleanedUp) {
+      life.clearTimeout(resetTimerId);
+      resetTimerId = life.setTimeout(() => {
+        resetTimerId = null;
+        if (!life.isDisposed()) {
           btn.textContent = originalLabel;
           btn.classList.remove("is-copied");
         }
       }, 2000);
-      timeoutIds.add(resetTimerId);
     };
 
-    btn.addEventListener("click", onCopyClick);
-    cleanups.push(() => {
-      btn.removeEventListener("click", onCopyClick);
-    });
+    btn.addEventListener("click", onCopyClick, { signal, passive: true });
   }
 
-  return () => {
-    if (cleanedUp) return;
-    cleanedUp = true;
+  life.onCleanup(() => {
+    copyButtons.length = 0;
+  });
 
-    for (const id of timeoutIds) {
-      window.clearTimeout(id);
-    }
-    timeoutIds.clear();
-
-    for (const fn of cleanups) {
-      fn();
-    }
-    cleanups.length = 0;
-  };
+  return life.dispose;
 }

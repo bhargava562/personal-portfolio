@@ -16,6 +16,10 @@ export default defineConfig({
     checkOrigin: true,
   },
   vite: {
+    build: {
+      assetsInlineLimit: (filePath) =>
+        filePath.endsWith(".js") || filePath.endsWith(".mjs") ? false : undefined,
+    },
     server: {
       allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.io", ".ngrok.app"],
     },

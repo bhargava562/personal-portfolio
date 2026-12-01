@@ -1,24 +1,58 @@
 ---
-import { getResumeData } from "@portfolio/data-access";
-import { sanitizeUrl } from "../utils/security";
+import type { PortfolioSnapshot } from "@portfolio/shared";
+import rawPortfolioData from "../data/portfolio.json";
+import { sanitizeHttpUrl, sanitizeMailtoUrl } from "../utils/security";
 import SEOHead from "../components/SEOHead.astro";
 import "../styles/resume.css";
 
-const resume = await getResumeData();
-const { profile, skills, experiences, educations, featuredProjects } = resume;
+const portfolioData = rawPortfolioData as PortfolioSnapshot;
+const { profile, socialProfiles, skills, workExperience, projects, publications } = portfolioData;
 
-const safeGithubUrl = sanitizeUrl(profile.githubUrl);
-const safeLinkedinUrl = sanitizeUrl(profile.linkedinUrl);
-const safeEmailUrl = sanitizeUrl(`mailto:${profile.email}`);
+const resumeExperiences = workExperience.filter(
+  (exp) => !/infosys\s*springboard/i.test(exp.organization),
+);
 
-// Group skills by category for neat presentation
-const categories = ["Frontend", "Backend", "Database", "DevOps", "Architecture", "Tools"] as const;
-const skillsByCategory = categories
-  .map((category) => ({
-    category,
-    skills: skills.filter((s) => s.category === category),
-  }))
-  .filter((group) => group.skills.length > 0);
+const githubProfile = socialProfiles.find((s) => s.platform.toLowerCase().includes("github"));
+const linkedinProfile = socialProfiles.find((s) => s.platform.toLowerCase().includes("linkedin"));
+
+const safeGithubUrl = sanitizeHttpUrl(githubProfile?.profileUrl);
+const safeLinkedinUrl = sanitizeHttpUrl(linkedinProfile?.profileUrl);
+const safeEmailUrl = sanitizeMailtoUrl(profile.email);
+
+const CATEGORY_LABELS: Record<string, string> = {
+  language: "Languages",
+  framework: "Frameworks",
+  database: "Databases",
+  tool: "Tools",
+  developer_tool: "Developer Tools",
+  concept_pattern: "Concepts & Patterns",
+  ai_tool: "AI Tools",
+  ai_concept: "AI Concepts",
+};
+
+function formatCategoryLabel(category: string): string {
+  return (
+    CATEGORY_LABELS[category] ??
+    category
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ")
+  );
+}
+
+const skillGroupMap = new Map<string, typeof skills>();
+for (const skill of skills) {
+  const existing = skillGroupMap.get(skill.category);
+  if (existing) {
+    existing.push(skill);
+  } else {
+    skillGroupMap.set(skill.category, [skill]);
+  }
+}
+const skillsByCategory = Array.from(skillGroupMap.entries()).map(([category, groupSkills]) => ({
+  category: formatCategoryLabel(category),
+  skills: groupSkills,
+}));
 ---
 
 <!doctype html>
@@ -27,8 +61,8 @@ const skillsByCategory = categories
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <SEOHead
-      title={`${profile.name} — Resume`}
-      description={`Resume, credentials, technical proficiencies, and experience of ${profile.name} — ${profile.role}.`}
+      title={`${profile.fullName} — Resume`}
+      description={`Resume, credentials, technical proficiencies, and experience of ${profile.fullName} — ${profile.activeRole}.`}
       ogType="profile"
     />
   </head>
@@ -50,8 +84,8 @@ const skillsByCategory = categories
     <main class="resume-paper">
       <!-- Profile Header -->
       <header class="resume-header">
-        <h1 class="resume-title">{profile.name}</h1>
-        <p class="resume-role">{profile.role}</p>
+        <h1 class="resume-title">{profile.fullName}</h1>
+        <p class="resume-role">{profile.activeRole}</p>
         <p class="resume-bio">{profile.headline}</p>
 
         <div class="resume-contact">
@@ -71,19 +105,19 @@ const skillsByCategory = categories
       </header>
 
       <!-- Experience Section -->
-      {experiences.length > 0 && (
+      {resumeExperiences.length > 0 && (
         <section class="resume-section">
           <h2 class="section-title">Experience</h2>
-          {experiences.map((exp) => (
+          {resumeExperiences.map((exp) => (
             <article class="experience-item">
               <div class="item-header">
                 <div>
-                  <span class="item-role">{exp.role}</span> — <span class="item-company">{exp.company}</span>
+                  <span class="item-role">{exp.roleTitle}</span> — <span class="item-company">{exp.organization}</span>
                 </div>
-                <time class="item-date">{exp.startDate} – {exp.current ? "Present" : exp.endDate}</time>
+                <time class="item-date">{exp.startDate} – {exp.endDate ?? "Present"}</time>
               </div>
               <ul class="item-points">
-                {exp.points.map((pt) => <li>{pt}</li>)}
+                {exp.highlights.map((pt) => <li>{pt}</li>)}
               </ul>
             </article>
           ))}
@@ -91,13 +125,13 @@ const skillsByCategory = categories
       )}
 
       <!-- Featured Projects Section -->
-      {featuredProjects.length > 0 && (
+      {projects.length > 0 && (
         <section class="resume-section">
           <h2 class="section-title">Key Projects</h2>
-          {featuredProjects.map((project) => (
+          {projects.map((project) => (
             <article class="project-item">
               <div class="project-title">{project.title}</div>
-              <p class="project-desc">{project.description}</p>
+              <p class="project-desc">{project.summary}</p>
               <div class="project-tech">Tech: {project.techStack.join(", ")}</div>
             </article>
           ))}
@@ -123,17 +157,19 @@ const skillsByCategory = categories
         </section>
       )}
 
-      <!-- Education Section -->
-      {educations.length > 0 && (
+      <!-- Publications Section -->
+      {publications.length > 0 && (
         <section class="resume-section">
-          <h2 class="section-title">Education</h2>
-          {educations.map((edu) => (
-            <div class="education-item">
-              <div>
-                <span class="education-title">{edu.degree}</span> — <span class="education-school">{edu.institution}</span>
+          <h2 class="section-title">Publications</h2>
+          {publications.map((pub) => (
+            <article class="experience-item">
+              <div class="item-header">
+                <div>
+                  <span class="item-role">{pub.title}</span> — <span class="item-company">{pub.venue}</span>
+                </div>
+                {pub.publishedDate && <time class="item-date">{pub.publishedDate}</time>}
               </div>
-              <span class="education-date">{edu.startYear} – {edu.endYear || "Present"}</span>
-            </div>
+            </article>
           ))}
         </section>
       )}
@@ -146,3 +182,35 @@ const skillsByCategory = categories
     </script>
   </body>
 </html>
+
+<style>
+  .resume-contact a,
+  .item-role,
+  .item-company,
+  .item-date,
+  .project-title,
+  .project-desc {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .item-header {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .item-date {
+    white-space: normal;
+  }
+
+  .resume-nav-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .resume-nav-bar a,
+  .print-button {
+    min-height: 44px;
+  }
+</style>

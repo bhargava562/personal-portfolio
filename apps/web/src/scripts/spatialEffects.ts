@@ -1,4 +1,8 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
 const MAX_TILT_DEG = 6;
+
+const lifecycle = createSingletonLifecycle();
 
 /**
  * Initializes rAF-throttled 3D pointer tilt and spotlight tracking
@@ -9,11 +13,15 @@ export function initSpatialEffects(): () => void {
     return () => {};
   }
 
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const pointerFineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   if (!pointerFineQuery.matches || reducedMotionQuery.matches) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const cards = Array.from(
@@ -21,23 +29,28 @@ export function initSpatialEffects(): () => void {
   );
 
   if (cards.length === 0) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
-  const cleanups: Array<() => void> = [];
+  const resetCallbacks: Array<() => void> = [];
 
   for (const card of cards) {
-    let rafId = 0;
+    let rafId: number | null = null;
     let pendingX = 0;
     let pendingY = 0;
     const restRx = card.dataset.restRx ?? "0deg";
     const restRy = card.dataset.restRy ?? "0deg";
 
-    const resetCard = () => {
-      if (rafId !== 0) {
+    const cancelPendingRaf = (): void => {
+      if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
-        rafId = 0;
+        rafId = null;
       }
+    };
+
+    const resetCard = (): void => {
+      cancelPendingRaf();
       card.style.setProperty("--rx", restRx);
       card.style.setProperty("--ry", restRy);
       card.style.setProperty("--mx", "50%");
@@ -45,10 +58,11 @@ export function initSpatialEffects(): () => void {
     };
 
     resetCard();
+    resetCallbacks.push(resetCard);
 
-    const applyTransform = () => {
-      rafId = 0;
-      if (reducedMotionQuery.matches) {
+    const applyTransform = (): void => {
+      rafId = null;
+      if (life.isDisposed() || document.hidden || reducedMotionQuery.matches) {
         resetCard();
         return;
       }
@@ -70,50 +84,57 @@ export function initSpatialEffects(): () => void {
       card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
     };
 
-    const onPointerMove = (event: PointerEvent) => {
+    const onPointerMove = (event: PointerEvent): void => {
+      if (life.isDisposed() || document.hidden || reducedMotionQuery.matches) {
+        return;
+      }
       if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") {
         return;
       }
       pendingX = event.clientX;
       pendingY = event.clientY;
-      if (rafId === 0) {
+      if (rafId === null) {
         rafId = window.requestAnimationFrame(applyTransform);
       }
     };
 
-    const onPointerLeave = () => {
+    const onPointerLeave = (): void => {
       resetCard();
     };
 
-    card.addEventListener("pointermove", onPointerMove, { passive: true });
-    card.addEventListener("pointerleave", onPointerLeave);
-    card.addEventListener("pointercancel", onPointerLeave);
-
-    cleanups.push(() => {
-      resetCard();
-      card.removeEventListener("pointermove", onPointerMove);
-      card.removeEventListener("pointerleave", onPointerLeave);
-      card.removeEventListener("pointercancel", onPointerLeave);
-    });
+    card.addEventListener("pointermove", onPointerMove, { signal, passive: true });
+    card.addEventListener("pointerleave", onPointerLeave, { signal, passive: true });
+    card.addEventListener("pointercancel", onPointerLeave, { signal, passive: true });
   }
 
-  const onMotionChange = () => {
-    if (reducedMotionQuery.matches) {
-      for (const card of cards) {
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
-        card.style.setProperty("--mx", "50%");
-        card.style.setProperty("--my", "50%");
-      }
+  const resetAllCards = (): void => {
+    for (const reset of resetCallbacks) {
+      reset();
     }
   };
 
-  reducedMotionQuery.addEventListener("change", onMotionChange);
-
-  return () => {
-    reducedMotionQuery.removeEventListener("change", onMotionChange);
-    for (const cleanup of cleanups) {
-      cleanup();
+  const onVisibilityChange = (): void => {
+    if (document.hidden) {
+      resetAllCards();
     }
   };
+
+  const onEnvironmentChange = (): void => {
+    if (!pointerFineQuery.matches || reducedMotionQuery.matches) {
+      resetAllCards();
+      life.dispose();
+    }
+  };
+
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
+  pointerFineQuery.addEventListener("change", onEnvironmentChange, { signal, passive: true });
+  reducedMotionQuery.addEventListener("change", onEnvironmentChange, { signal, passive: true });
+
+  life.onCleanup(() => {
+    resetAllCards();
+    resetCallbacks.length = 0;
+    cards.length = 0;
+  });
+
+  return life.dispose;
 }

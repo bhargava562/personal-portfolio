@@ -32,7 +32,7 @@
   /* Layout & Radii */
   --container-max: 1240px;
   --gutter: clamp(1rem, 2.5vw, 2rem);
-  --section-gap: clamp(5rem, 10vw, 8.5rem);
+  --section-gap: clamp(2.75rem, 5vw, 4.25rem);
   --radius-card: 18px;
   --radius-pill: 999px;
   --nav-height: 76px;

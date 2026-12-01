@@ -280,7 +280,7 @@ const defaultGaugeOffset = Number(
               class="radar-hit"
               cx={axis.vertex.x}
               cy={axis.vertex.y}
-              r="18"
+              r="22"
               fill="transparent"
             />
             <circle
@@ -486,14 +486,14 @@ const defaultGaugeOffset = Number(
   }
 
   .radar-vertex {
-    transition: r 0.2s ease, fill 0.2s ease, filter 0.2s ease;
+    transition: none;
   }
 
   .radar-label {
     font-family: var(--font-mono);
     font-size: 11px;
     fill: var(--text-secondary);
-    transition: fill 0.2s ease;
+    transition: none;
   }
 
   .radar-score {
@@ -541,16 +541,14 @@ const defaultGaugeOffset = Number(
     align-items: center;
     gap: 0.85rem;
     width: 100%;
+    min-height: 44px;
     padding: 0.65rem 0.9rem;
     border-radius: 12px;
     border: 1px solid var(--border-subtle);
     background: rgba(12, 18, 32, 0.55);
     cursor: pointer;
     text-align: left;
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      box-shadow 0.2s ease;
+    transition: none;
   }
 
   .readiness-row:hover,
@@ -593,7 +591,7 @@ const defaultGaugeOffset = Number(
     width: calc(var(--score, 0) * 1%);
     border-radius: 999px;
     background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
-    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: none;
   }
 
   .row-score {
@@ -641,7 +639,7 @@ const defaultGaugeOffset = Number(
   }
 
   .detail-gauge-arc {
-    transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: none;
   }
 
   .detail-gauge-score {

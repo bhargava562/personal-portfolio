@@ -49,10 +49,7 @@
   position: relative;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -84,28 +81,23 @@
   transform: translateZ(38px);
 }
 
-/* Custom Magnetic Cursor Ring (never hides native OS cursor) */
+/* Custom Magnetic Cursor Ring (never hides native OS cursor; GPU-composited scale/opacity) */
 .custom-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   border-radius: 50%;
   border: 1.5px solid rgba(56, 189, 248, 0.55);
   background: transparent;
   pointer-events: none;
   z-index: 9998;
   opacity: 0;
-  will-change: transform;
-  transition:
-    opacity 0.2s ease,
-    width 0.2s ease,
-    height 0.2s ease,
-    margin 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+  scale: 0.59;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease, scale 0.2s ease;
 }
 
 .custom-cursor.is-visible {
@@ -113,17 +105,13 @@
 }
 
 .custom-cursor.is-interactive {
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
+  scale: 1;
   background: rgba(56, 189, 248, 0.12);
   border-color: rgba(56, 189, 248, 0.85);
 }
 
 .custom-cursor.is-pressed {
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
+  scale: 0.5;
   background: rgba(56, 189, 248, 0.2);
 }
 

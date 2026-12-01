@@ -8,7 +8,7 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg-void, #03050a);
   color-scheme: dark;
 }
@@ -22,7 +22,7 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg-void, #03050a);
   color: var(--text-primary, #f8fafc);
   font-family: var(--font-body);
@@ -69,7 +69,7 @@ a {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   text-decoration: none;
-  transition: top 0.15s ease;
+  transition: none;
 }
 
 .skip-link:focus,
@@ -95,7 +95,21 @@ a {
 
 /* Offset anchor targets beneath the fixed navbar */
 section[id] {
-  scroll-margin-top: calc(var(--nav-height, 76px) + 1rem);
+  scroll-margin-top: 92px;
+}
+
+/* Normalized tight rhythm for non-hero sections */
+main > section:not(#profile) {
+  padding-block: var(--section-gap, clamp(2.75rem, 5vw, 4.25rem));
+  margin-block: 0;
+  min-height: auto;
+  overflow-x: clip;
+}
+
+/* Paint containment for below-the-fold static sections (excluding scroll-measured timelines) */
+main > section:not(#profile):not(#experience):not(#volunteering) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 ::selection {

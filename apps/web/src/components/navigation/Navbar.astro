@@ -1,11 +1,13 @@
 ---
 import MobileMenu, { type NavLink } from "./MobileMenu.astro";
+import { sanitizeHttpUrl } from "../../utils/security";
 
 export interface Props {
   resumeUrl?: string;
 }
 
 const { resumeUrl = "/resume" } = Astro.props;
+const safeResumeUrl = sanitizeHttpUrl(resumeUrl) ?? "/resume";
 
 const navLinks: NavLink[] = [
   { label: "Profile", href: "#profile" },
@@ -43,7 +45,7 @@ const navLinks: NavLink[] = [
     </nav>
 
     <div class="navbar-actions">
-      <a href={resumeUrl} class="navbar-resume">
+      <a href={safeResumeUrl} class="navbar-resume">
         <span>RESUME</span>
         <span aria-hidden="true">↗</span>
       </a>
@@ -64,7 +66,7 @@ const navLinks: NavLink[] = [
   </div>
 </header>
 
-<MobileMenu links={navLinks} resumeUrl={resumeUrl} />
+<MobileMenu links={navLinks} resumeUrl={safeResumeUrl} />
 
 <script>
   const initNavbar = () => {
@@ -187,10 +189,7 @@ const navLinks: NavLink[] = [
     height: var(--nav-height, 76px);
     background: transparent;
     border-bottom: 1px solid transparent;
-    transition:
-      background-color 0.28s ease,
-      border-color 0.28s ease,
-      backdrop-filter 0.28s ease;
+    transition: none;
   }
 
   .site-navbar[data-scrolled="true"] {
@@ -278,7 +277,7 @@ const navLinks: NavLink[] = [
     color: var(--text-secondary, #94a3b8);
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.2s ease, background-color 0.2s ease;
+    transition: none;
   }
 
   .navbar-link:hover {
@@ -316,7 +315,7 @@ const navLinks: NavLink[] = [
     letter-spacing: 0.06em;
     text-decoration: none;
     white-space: nowrap;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease;
   }
 
   .navbar-resume:hover {
@@ -337,12 +336,18 @@ const navLinks: NavLink[] = [
     background: rgba(12, 18, 32, 0.72);
     color: var(--text-primary, #f8fafc);
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition: none;
   }
 
   .navbar-toggle:hover {
     border-color: var(--border-cyan, rgba(56, 189, 248, 0.32));
     color: var(--accent-cyan, #38bdf8);
+  }
+
+  @media (max-width: 479px) {
+    .navbar-resume {
+      display: none;
+    }
   }
 
   @media (min-width: 768px) {

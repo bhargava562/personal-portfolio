@@ -1,9 +1,14 @@
+import { sanitizeHttpUrl } from "../utils/security";
+import { createSingletonLifecycle } from "./lifecycle";
+
 export interface WalletProfileItem {
   indexLabel: string;
   platform: string;
   href: string | null;
   accent: string;
 }
+
+const lifecycle = createSingletonLifecycle();
 
 /**
  * Initializes the interactive 3-layer Social Wallet card swapper:
@@ -16,6 +21,9 @@ export function initSocialWallet(): () => void {
   if (typeof window === "undefined") {
     return () => {};
   }
+
+  const life = lifecycle.begin();
+  const { signal } = life;
 
   const root = document.getElementById("profiles");
   const stage = root?.querySelector<HTMLElement>(".wallet-stage");
@@ -30,7 +38,8 @@ export function initSocialWallet(): () => void {
   const dataScript = document.getElementById("wallet-profiles-data");
 
   if (!root || !stage || !cardEl || !platformEl || !linkEl || !dataScript) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   let items: WalletProfileItem[] = [];
@@ -41,16 +50,15 @@ export function initSocialWallet(): () => void {
   }
 
   if (items.length === 0) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let activeIndex = 0;
   let isAnimating = false;
-  const timeoutIds = new Set<number>();
-  const cleanups: Array<() => void> = [];
 
-  const applyItem = (index: number) => {
+  const applyItem = (index: number): void => {
     const item = items[index];
     if (!item) return;
 
@@ -60,8 +68,9 @@ export function initSocialWallet(): () => void {
     platformEl.textContent = item.platform;
     cardEl.style.setProperty("--card-accent", item.accent);
 
-    if (item.href) {
-      linkEl.href = item.href;
+    const safeHref = sanitizeHttpUrl(item.href);
+    if (safeHref) {
+      linkEl.href = safeHref;
       linkEl.removeAttribute("aria-disabled");
       linkEl.hidden = false;
     } else {
@@ -81,7 +90,8 @@ export function initSocialWallet(): () => void {
     });
   };
 
-  const swapTo = (nextRaw: number) => {
+  const swapTo = (nextRaw: number): void => {
+    if (life.isDisposed()) return;
     const nextIndex = (nextRaw + items.length) % items.length;
     if (nextIndex === activeIndex || isAnimating) return;
 
@@ -95,8 +105,8 @@ export function initSocialWallet(): () => void {
     cardEl.classList.remove("is-entering");
     cardEl.classList.add("is-exiting");
 
-    const t1 = window.setTimeout(() => {
-      timeoutIds.delete(t1);
+    life.setTimeout(() => {
+      if (life.isDisposed()) return;
       activeIndex = nextIndex;
       applyItem(activeIndex);
 
@@ -107,36 +117,33 @@ export function initSocialWallet(): () => void {
       void cardEl.offsetWidth;
       cardEl.classList.remove("is-entering");
 
-      const t2 = window.setTimeout(() => {
-        timeoutIds.delete(t2);
+      life.setTimeout(() => {
         isAnimating = false;
       }, 320);
-      timeoutIds.add(t2);
     }, 200);
-    timeoutIds.add(t1);
   };
 
   applyItem(0);
 
   if (prevBtn) {
-    const onPrev = () => swapTo(activeIndex - 1);
-    prevBtn.addEventListener("click", onPrev);
-    cleanups.push(() => prevBtn.removeEventListener("click", onPrev));
+    prevBtn.addEventListener("click", () => swapTo(activeIndex - 1), {
+      signal,
+      passive: true,
+    });
   }
 
   if (nextBtn) {
-    const onNext = () => swapTo(activeIndex + 1);
-    nextBtn.addEventListener("click", onNext);
-    cleanups.push(() => nextBtn.removeEventListener("click", onNext));
+    nextBtn.addEventListener("click", () => swapTo(activeIndex + 1), {
+      signal,
+      passive: true,
+    });
   }
 
   dots.forEach((dot, idx) => {
-    const onDot = () => swapTo(idx);
-    dot.addEventListener("click", onDot);
-    cleanups.push(() => dot.removeEventListener("click", onDot));
+    dot.addEventListener("click", () => swapTo(idx), { signal, passive: true });
   });
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       swapTo(activeIndex - 1);
@@ -146,20 +153,19 @@ export function initSocialWallet(): () => void {
     }
   };
 
-  stage.addEventListener("keydown", onKeyDown);
-  cleanups.push(() => stage.removeEventListener("keydown", onKeyDown));
+  stage.addEventListener("keydown", onKeyDown, { signal, passive: false });
 
   // Touch swipe (> 50px)
   let touchStartX = 0;
   let touchStartY = 0;
 
-  const onTouchStart = (event: TouchEvent) => {
+  const onTouchStart = (event: TouchEvent): void => {
     if (event.touches.length !== 1) return;
     touchStartX = event.touches[0].clientX;
     touchStartY = event.touches[0].clientY;
   };
 
-  const onTouchEnd = (event: TouchEvent) => {
+  const onTouchEnd = (event: TouchEvent): void => {
     if (event.changedTouches.length !== 1) return;
     const dx = event.changedTouches[0].clientX - touchStartX;
     const dy = event.changedTouches[0].clientY - touchStartY;
@@ -172,20 +178,15 @@ export function initSocialWallet(): () => void {
     }
   };
 
-  stage.addEventListener("touchstart", onTouchStart, { passive: true });
-  stage.addEventListener("touchend", onTouchEnd, { passive: true });
-  cleanups.push(() => {
-    stage.removeEventListener("touchstart", onTouchStart);
-    stage.removeEventListener("touchend", onTouchEnd);
+  stage.addEventListener("touchstart", onTouchStart, { signal, passive: true });
+  stage.addEventListener("touchend", onTouchEnd, { signal, passive: true });
+
+  life.onCleanup(() => {
+    isAnimating = false;
+    cardEl.classList.remove("is-exiting", "is-entering");
+    dots.length = 0;
+    items.length = 0;
   });
 
-  return () => {
-    for (const id of timeoutIds) {
-      window.clearTimeout(id);
-    }
-    timeoutIds.clear();
-    for (const cleanup of cleanups) {
-      cleanup();
-    }
-  };
+  return life.dispose;
 }

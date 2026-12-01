@@ -1,7 +1,9 @@
 import { Hono, type Context } from "hono";
-import { secureHeaders } from "hono/secure-headers";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";
+import { HTTPException } from "hono/http-exception";
+import { secureHeaders } from "hono/secure-headers";
 import {
   SupabaseSnapshotAdapter,
   type SnapshotCacheStore,
@@ -13,12 +15,12 @@ export type ApiBindings = CloudflareBindings & {
   PORTFOLIO_DOMAIN?: string;
   SUPABASE_URL?: string;
   SUPABASE_SECRET_KEY?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
 };
 
 const ALLOWED_ORIGINS = [
   "http://localhost:4321",
   "https://bhargava.dev",
+  "https://bhargavaa.dev",
   "https://portfolio.workers.dev",
   "https://portfolio-web.pages.dev",
 ];
@@ -32,8 +34,11 @@ function isOriginAllowed(
   if (!configuredDomain) return false;
   try {
     const url = new URL(origin);
-    const host = configuredDomain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-    return url.hostname === host || url.hostname.endsWith(`.${host}`);
+    const trimmedDomain = configuredDomain.trim();
+    const configuredOrigin = new URL(
+      /^https?:\/\//i.test(trimmedDomain) ? trimmedDomain : `https://${trimmedDomain}`
+    ).origin;
+    return url.origin === configuredOrigin;
   } catch {
     return false;
   }
@@ -54,7 +59,7 @@ async function timingSafeEqual(a: string, b: string): Promise<boolean> {
 
 const app = new Hono<{ Bindings: ApiBindings }>();
 
-// 1. Global Secure Headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
+// 1. Global Secure Headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy)
 app.use(
   "*",
   secureHeaders({
@@ -62,6 +67,12 @@ app.use(
     xFrameOptions: "DENY",
     referrerPolicy: "strict-origin-when-cross-origin",
     strictTransportSecurity: "max-age=31536000; includeSubDomains; preload",
+    permissionsPolicy: {
+      camera: [],
+      microphone: [],
+      geolocation: [],
+      payment: [],
+    },
     contentSecurityPolicy: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
@@ -75,7 +86,7 @@ app.use(
   })
 );
 
-// 2. Global CORS with robust origin validation
+// 2. Global CORS with explicit origin allowlist
 app.use(
   "*",
   cors({
@@ -90,24 +101,71 @@ app.use(
   })
 );
 
-// 3. Global CSRF protection with strict origin checking (exempting server-to-server webhook sync)
-app.use(
+// 3. Global CSRF protection with strict origin checking (authenticated webhook calls carry secret headers)
+const csrfMiddleware = csrf({
+  origin: (origin, c) => {
+    const requestOrigin = new URL(c.req.url).origin;
+    return (
+      origin === requestOrigin ||
+      isOriginAllowed(origin, ALLOWED_ORIGINS, c.env.PORTFOLIO_DOMAIN)
+    );
+  },
+});
+
+app.use("*", async (c, next) => {
+  const isSyncPath =
+    c.req.path === "/sync" || c.req.path === "/api/sync/portfolio";
+  const hasSyncAuth = Boolean(
+    c.req.header("authorization") || c.req.header("x-sync-secret")
+  );
+  if (isSyncPath && hasSyncAuth) {
+    await next();
+    return;
+  }
+  return csrfMiddleware(c, next);
+});
+
+// 4. Request body size limit on state-changing routes (64 KB)
+app.on(
+  ["POST", "PUT", "PATCH", "DELETE"],
   "*",
-  csrf({
-    origin: (origin, c) => {
-      // Server-to-server webhook paths are authenticated via secret token
-      if (c.req.path === "/sync" || c.req.path === "/api/sync/portfolio") {
-        return true;
-      }
-      if (!origin) return true;
-      const requestOrigin = new URL(c.req.url).origin;
-      return (
-        origin === requestOrigin ||
-        isOriginAllowed(origin, ALLOWED_ORIGINS, c.env.PORTFOLIO_DOMAIN)
-      );
-    },
+  bodyLimit({
+    maxSize: 64 * 1024,
+    onError: (c) =>
+      c.json(
+        {
+          error: "PayloadTooLarge",
+          message: "Request body exceeds maximum allowed size",
+        },
+        413
+      ),
   })
 );
+
+// 5. Global sanitized error & not-found handlers (never leak stack traces or internal details)
+app.onError((err, c) => {
+  const status = err instanceof HTTPException ? err.status : 500;
+  return c.json(
+    {
+      error: status === 500 ? "InternalServerError" : "RequestRejected",
+      message:
+        status === 500
+          ? "An unexpected error occurred"
+          : "Request could not be processed",
+    },
+    status
+  );
+});
+
+app.notFound((c) => {
+  return c.json(
+    {
+      error: "NotFound",
+      message: "Resource not found",
+    },
+    404
+  );
+});
 
 app.get("/", (c) => {
   return c.json({
@@ -163,8 +221,7 @@ async function handleSyncRequest(
   }
 
   const supabaseUrl = c.env.SUPABASE_URL;
-  const supabaseKey =
-    c.env.SUPABASE_SECRET_KEY || c.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseKey = c.env.SUPABASE_SECRET_KEY;
   const kv = c.env.PORTFOLIO_KV;
 
   if (!supabaseUrl || !supabaseKey || !kv) {

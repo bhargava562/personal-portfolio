@@ -1,20 +1,33 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
+const RESIZE_DEBOUNCE_MS = 150;
+
+const lifecycle = createSingletonLifecycle();
+
 /**
  * Depth-Trace Kinetic Timeline & Reveal controller.
  * Queries all `[data-timeline-section]` elements generically (e.g. `#experience`
  * and `#volunteering`) without hardcoded single-section assumptions.
  * - Updates `--timeline-progress` (0..1) on each `[data-timeline-track]` via a
- *   single rAF-coalesced passive scroll + resize listener.
+ *   single rAF-coalesced passive scroll + debounced resize listener.
  * - Ignites milestone nodes (`.is-ignited`) and settles cards (`.is-visible`)
  *   on `[data-timeline-item]` elements via IntersectionObserver.
  * - Zero-JS safe: cards stay visible by default until `.will-reveal` is enabled.
  */
-
 export function initExperienceTimeline(): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const sections = Array.from(
     document.querySelectorAll<HTMLElement>("[data-timeline-section]")
   );
   if (sections.length === 0) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   const tracks: HTMLElement[] = [];
@@ -47,7 +60,8 @@ export function initExperienceTimeline(): () => void {
 
   if (reducedMotionQuery.matches) {
     revealAllImmediately();
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   // Enable progressive scroll reveal only when JS is active and motion is allowed
@@ -56,11 +70,18 @@ export function initExperienceTimeline(): () => void {
   }
 
   let rafId: number | null = null;
-  let destroyed = false;
+  let resizeTimerId: number | null = null;
 
-  const updateProgress = () => {
+  const cancelRaf = (): void => {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  const updateProgress = (): void => {
     rafId = null;
-    if (destroyed) return;
+    if (life.isDisposed() || document.hidden || reducedMotionQuery.matches) return;
 
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
     const triggerY = vh * 0.78;
@@ -78,9 +99,32 @@ export function initExperienceTimeline(): () => void {
     }
   };
 
-  const scheduleProgressUpdate = () => {
-    if (destroyed || rafId !== null) return;
+  const scheduleProgressUpdate = (): void => {
+    if (life.isDisposed() || document.hidden || reducedMotionQuery.matches || rafId !== null) {
+      return;
+    }
     rafId = window.requestAnimationFrame(updateProgress);
+  };
+
+  const onResize = (): void => {
+    if (life.isDisposed() || document.hidden || reducedMotionQuery.matches) return;
+    life.clearTimeout(resizeTimerId);
+    resizeTimerId = life.setTimeout(() => {
+      resizeTimerId = null;
+      scheduleProgressUpdate();
+    }, RESIZE_DEBOUNCE_MS);
+  };
+
+  const onVisibilityChange = (): void => {
+    if (document.hidden) {
+      cancelRaf();
+      life.clearTimeout(resizeTimerId);
+      resizeTimerId = null;
+      return;
+    }
+    if (tracks.length > 0 && !reducedMotionQuery.matches) {
+      scheduleProgressUpdate();
+    }
   };
 
   let observer: IntersectionObserver | null = null;
@@ -106,42 +150,46 @@ export function initExperienceTimeline(): () => void {
     for (const item of items) {
       observer.observe(item);
     }
+    life.observe(observer);
   } else {
     for (const item of items) {
       item.classList.add("is-ignited", "is-visible");
     }
   }
 
-  const handleReducedMotionChange = (event: MediaQueryListEvent) => {
+  const handleReducedMotionChange = (event: MediaQueryListEvent): void => {
     if (event.matches) {
       observer?.disconnect();
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
+      observer = null;
+      cancelRaf();
+      life.clearTimeout(resizeTimerId);
+      resizeTimerId = null;
       revealAllImmediately();
     }
   };
 
   if (tracks.length > 0) {
-    window.addEventListener("scroll", scheduleProgressUpdate, { passive: true });
-    window.addEventListener("resize", scheduleProgressUpdate, { passive: true });
+    window.addEventListener("scroll", scheduleProgressUpdate, { signal, passive: true });
+    window.addEventListener("resize", onResize, { signal, passive: true });
+    document.addEventListener("visibilitychange", onVisibilityChange, {
+      signal,
+      passive: true,
+    });
     scheduleProgressUpdate();
   }
-  reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
+  reducedMotionQuery.addEventListener("change", handleReducedMotionChange, {
+    signal,
+    passive: true,
+  });
 
-  return () => {
-    destroyed = true;
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    observer?.disconnect();
+  life.onCleanup(() => {
+    cancelRaf();
+    resizeTimerId = null;
     observer = null;
-    if (tracks.length > 0) {
-      window.removeEventListener("scroll", scheduleProgressUpdate);
-      window.removeEventListener("resize", scheduleProgressUpdate);
-    }
-    reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
-  };
+    sections.length = 0;
+    tracks.length = 0;
+    items.length = 0;
+  });
+
+  return life.dispose;
 }

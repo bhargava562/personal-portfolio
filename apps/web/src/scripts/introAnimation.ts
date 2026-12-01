@@ -1,3 +1,5 @@
+import { createSingletonLifecycle } from "./lifecycle";
+
 const FALLBACK_IMG_WIDTH = 1011;
 const FALLBACK_IMG_HEIGHT = 681;
 
@@ -42,6 +44,8 @@ interface GeometryMetrics {
   yStart: number;
   yEnd: number;
 }
+
+const lifecycle = createSingletonLifecycle();
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -143,6 +147,13 @@ function focusMainContent(): void {
 }
 
 export function initIcebergIntro(): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const life = lifecycle.begin();
+  const { signal } = life;
+
   const root = document.getElementById("iceberg-intro");
   const img = document.getElementById("iceberg-img") as HTMLImageElement | null;
   const line1El = document.getElementById("iceberg-line-1");
@@ -150,21 +161,20 @@ export function initIcebergIntro(): () => void {
   const skipBtn = document.getElementById("iceberg-skip");
 
   if (!root || !img || !line1El || !line2El) {
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
   if (readSessionSeen()) {
     root.classList.remove("is-active", "is-line1-visible", "is-line2-visible", "is-exiting");
     root.classList.add("is-dismissed");
     root.setAttribute("aria-hidden", "true");
-    return () => {};
+    life.dispose();
+    return life.dispose;
   }
 
-  let cleanedUp = false;
   let rafId: number | null = null;
   let resizeDebounceId: number | null = null;
-  const timeoutIds = new Set<number>();
-  let resizeObserver: ResizeObserver | null = null;
 
   const prevHtmlOverflow = document.documentElement.style.overflow;
   const prevBodyOverflow = document.body.style.overflow;
@@ -184,14 +194,11 @@ export function initIcebergIntro(): () => void {
     scrollLocked = false;
   };
 
-  const scheduleTimeout = (fn: () => void, delayMs: number): void => {
-    const id = window.setTimeout(() => {
-      timeoutIds.delete(id);
-      if (!cleanedUp) {
-        fn();
-      }
-    }, delayMs);
-    timeoutIds.add(id);
+  const stopRaf = (): void => {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
   };
 
   const initialVp = getViewportSize();
@@ -220,19 +227,29 @@ export function initIcebergIntro(): () => void {
     img.style.height = `${metrics.baseHeight.toFixed(2)}px`;
   };
 
-  let startTime: number | null = null;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let isReducedMotion = reducedMotionQuery.matches;
+
+  let accumulatedElapsed = 0;
+  let resumeTimestamp: number | null = null;
 
   const getCurrentElapsed = (): number => {
-    if (startTime === null) return 0;
-    return Math.max(0, performance.now() - startTime);
+    if (resumeTimestamp === null) return accumulatedElapsed;
+    return accumulatedElapsed + Math.max(0, performance.now() - resumeTimestamp);
+  };
+
+  const pauseClock = (): void => {
+    if (resumeTimestamp !== null) {
+      accumulatedElapsed += Math.max(0, performance.now() - resumeTimestamp);
+      resumeTimestamp = null;
+    }
   };
 
   const computePoseForElapsed = (
     elapsed: number,
     metrics: GeometryMetrics
   ): { y: number; zoom: number } => {
-    if (reducedMotion || elapsed >= T_DESCENT_END) {
+    if (isReducedMotion || elapsed >= T_DESCENT_END) {
       return { y: metrics.yEnd, zoom: metrics.zoomEnd };
     }
     if (elapsed <= T_DESCENT_START) {
@@ -246,7 +263,7 @@ export function initIcebergIntro(): () => void {
   };
 
   const recalculate = (): void => {
-    if (cleanedUp) return;
+    if (life.isDisposed()) return;
     const { width, height } = getViewportSize();
     const { imgWidth, imgHeight } = getImageNaturalSize(img);
 
@@ -266,11 +283,9 @@ export function initIcebergIntro(): () => void {
   };
 
   const onViewportChange = (): void => {
-    if (cleanedUp) return;
-    if (resizeDebounceId !== null) {
-      window.clearTimeout(resizeDebounceId);
-    }
-    resizeDebounceId = window.setTimeout(() => {
+    if (life.isDisposed()) return;
+    life.clearTimeout(resizeDebounceId);
+    resizeDebounceId = life.setTimeout(() => {
       resizeDebounceId = null;
       recalculate();
     }, RESIZE_DEBOUNCE_MS);
@@ -278,6 +293,21 @@ export function initIcebergIntro(): () => void {
 
   const onImageLoad = (): void => {
     recalculate();
+  };
+
+  const dismiss = (restoreFocus: boolean): void => {
+    if (life.isDisposed()) return;
+    writeSessionSeen();
+
+    root.classList.remove("is-active", "is-line1-visible", "is-line2-visible", "is-exiting");
+    root.classList.add("is-dismissed");
+    root.setAttribute("aria-hidden", "true");
+
+    life.dispose();
+
+    if (restoreFocus) {
+      focusMainContent();
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -291,56 +321,13 @@ export function initIcebergIntro(): () => void {
     dismiss(true);
   };
 
-  const cleanup = (): void => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    if (resizeDebounceId !== null) {
-      window.clearTimeout(resizeDebounceId);
-      resizeDebounceId = null;
-    }
-
-    for (const id of timeoutIds) {
-      window.clearTimeout(id);
-    }
-    timeoutIds.clear();
-
-    if (resizeObserver) {
-      resizeObserver.disconnect();
-      resizeObserver = null;
-    }
-
-    window.removeEventListener("resize", onViewportChange);
-    window.removeEventListener("orientationchange", onViewportChange);
-    window.visualViewport?.removeEventListener("resize", onViewportChange);
-    img.removeEventListener("load", onImageLoad);
-    document.removeEventListener("keydown", onKeyDown);
-    skipBtn?.removeEventListener("click", onSkipClick);
-
+  life.onCleanup(() => {
+    stopRaf();
+    resizeDebounceId = null;
     img.style.willChange = "auto";
     root.style.willChange = "auto";
-
     unlockScroll();
-  };
-
-  const dismiss = (restoreFocus: boolean): void => {
-    if (cleanedUp) return;
-    writeSessionSeen();
-
-    root.classList.remove("is-active", "is-line1-visible", "is-line2-visible", "is-exiting");
-    root.classList.add("is-dismissed");
-    root.setAttribute("aria-hidden", "true");
-
-    cleanup();
-
-    if (restoreFocus) {
-      focusMainContent();
-    }
-  };
+  });
 
   // Set both lines once (smooth GPU-composited opacity + translate3d reveals, zero per-char mutations)
   line1El.textContent = LINE_1_TEXT;
@@ -353,38 +340,46 @@ export function initIcebergIntro(): () => void {
   root.removeAttribute("aria-hidden");
 
   applyGeometrySize(currentGeometry);
-  if (reducedMotion) {
+  if (isReducedMotion) {
     applyTransform(currentGeometry.yEnd, currentGeometry.zoomEnd, currentGeometry);
   } else {
     applyTransform(currentGeometry.yStart, 1, currentGeometry);
   }
 
-  // Attach listeners & debounced observers
+  // Attach listeners & debounced observers via shared AbortController
   if (typeof ResizeObserver !== "undefined") {
-    resizeObserver = new ResizeObserver(onViewportChange);
+    const resizeObserver = new ResizeObserver(onViewportChange);
     resizeObserver.observe(root);
+    life.observe(resizeObserver);
   }
-  window.addEventListener("resize", onViewportChange, { passive: true });
-  window.addEventListener("orientationchange", onViewportChange, { passive: true });
-  window.visualViewport?.addEventListener("resize", onViewportChange, { passive: true });
+  window.addEventListener("resize", onViewportChange, { signal, passive: true });
+  window.addEventListener("orientationchange", onViewportChange, { signal, passive: true });
+  window.visualViewport?.addEventListener("resize", onViewportChange, { signal, passive: true });
   if (!img.complete) {
-    img.addEventListener("load", onImageLoad, { once: true });
+    img.addEventListener("load", onImageLoad, { signal, once: true, passive: true });
   }
-  document.addEventListener("keydown", onKeyDown);
-  skipBtn?.addEventListener("click", onSkipClick);
+  document.addEventListener("keydown", onKeyDown, { signal, passive: false });
+  skipBtn?.addEventListener("click", onSkipClick, { signal, passive: true });
 
-  if (reducedMotion) {
+  const startReducedMotionExit = (): void => {
+    stopRaf();
+    pauseClock();
+    applyTransform(currentGeometry.yEnd, currentGeometry.zoomEnd, currentGeometry);
+    root.classList.remove("is-line1-visible");
     root.classList.add("is-line2-visible");
 
-    scheduleTimeout(() => {
+    life.setTimeout(() => {
       root.classList.add("is-exiting");
     }, REDUCED_EXIT_START);
 
-    scheduleTimeout(() => {
+    life.setTimeout(() => {
       dismiss(true);
     }, REDUCED_COMPLETE);
+  };
 
-    return cleanup;
+  if (isReducedMotion) {
+    startReducedMotionExit();
+    return life.dispose;
   }
 
   let line1Shown = false;
@@ -393,12 +388,16 @@ export function initIcebergIntro(): () => void {
   let exitStarted = false;
 
   const tick = (now: number): void => {
-    if (cleanedUp) return;
-    if (startTime === null) {
-      startTime = now;
+    rafId = null;
+    if (life.isDisposed() || document.hidden || isReducedMotion) {
+      return;
     }
 
-    const elapsed = now - startTime;
+    if (resumeTimestamp === null) {
+      resumeTimestamp = now;
+    }
+
+    const elapsed = accumulatedElapsed + Math.max(0, now - resumeTimestamp);
 
     if (elapsed >= T_LINE1_SHOW && !line1Shown) {
       line1Shown = true;
@@ -441,10 +440,39 @@ export function initIcebergIntro(): () => void {
       return;
     }
 
-    rafId = requestAnimationFrame(tick);
+    rafId = window.requestAnimationFrame(tick);
   };
 
-  rafId = requestAnimationFrame(tick);
+  const startOrResumeRaf = (): void => {
+    if (life.isDisposed() || document.hidden || isReducedMotion || rafId !== null) {
+      return;
+    }
+    resumeTimestamp = performance.now();
+    rafId = window.requestAnimationFrame(tick);
+  };
 
-  return cleanup;
+  const onVisibilityChange = (): void => {
+    if (document.hidden) {
+      pauseClock();
+      stopRaf();
+    } else {
+      startOrResumeRaf();
+    }
+  };
+
+  const onMotionChange = (): void => {
+    if (reducedMotionQuery.matches && !isReducedMotion) {
+      isReducedMotion = true;
+      startReducedMotionExit();
+    }
+  };
+
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
+  reducedMotionQuery.addEventListener("change", onMotionChange, { signal, passive: true });
+
+  if (!document.hidden) {
+    startOrResumeRaf();
+  }
+
+  return life.dispose;
 }
