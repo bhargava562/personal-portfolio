@@ -41,6 +41,7 @@ const safeResumeUrl = sanitizeHttpUrl(profile.resumeUrl || "/resume") ?? "/resum
     <SEOHead
       title={`${profile.fullName} — ${profile.activeRole}`}
       description={profile.headline}
+      preloadLcpImage
     />
   </head>
 
@@ -73,7 +74,9 @@ const safeResumeUrl = sanitizeHttpUrl(profile.resumeUrl || "/resume") ?? "/resum
       <ContactBeacon />
     </main>
 
-    <div id="custom-cursor" class="custom-cursor" aria-hidden="true"></div>
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+      <span class="cursor-ring"></span>
+    </div>
 
     <script>
       import { initCustomCursor } from "../scripts/customCursor";

@@ -17,9 +17,9 @@
 }
 
 .glass-panel {
-  background: var(--surface-glass, rgba(12, 18, 32, 0.68));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 28%),
+    rgba(10, 16, 30, 0.88);
   border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
 }
 
@@ -37,7 +37,6 @@
 
 .orbital-drift {
   animation: orbital-drift 18s ease-in-out infinite;
-  will-change: transform;
 }
 
 /* Spatial 3D Stage & Tilt Card */
@@ -86,32 +85,44 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
+  width: 0;
+  height: 0;
+  margin: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+  z-index: 9998;
+  will-change: transform;
+}
+
+.cursor-ring {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 1.5px solid rgba(56, 189, 248, 0.55);
   background: transparent;
-  pointer-events: none;
-  z-index: 9998;
   opacity: 0;
-  scale: 0.59;
-  will-change: transform, opacity;
-  transition: opacity 0.2s ease, scale 0.2s ease;
+  transform: scale(0.59);
+  transform-origin: center;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.custom-cursor.is-visible {
+.custom-cursor.is-visible .cursor-ring {
   opacity: 1;
 }
 
-.custom-cursor.is-interactive {
-  scale: 1;
+.custom-cursor.is-interactive .cursor-ring {
+  transform: scale(1);
   background: rgba(56, 189, 248, 0.12);
   border-color: rgba(56, 189, 248, 0.85);
 }
 
-.custom-cursor.is-pressed {
-  scale: 0.5;
+.custom-cursor.is-pressed .cursor-ring {
+  transform: scale(0.5);
   background: rgba(56, 189, 248, 0.2);
 }
 

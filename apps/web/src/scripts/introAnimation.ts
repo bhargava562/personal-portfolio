@@ -229,6 +229,10 @@ export function initIcebergIntro(): () => void {
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   let isReducedMotion = reducedMotionQuery.matches;
+  let imageReadyForIntro =
+    typeof img.decode !== "function" && img.complete && img.naturalWidth > 0;
+  let introHasStarted = false;
+  let imageDecodeTimeoutId: number | null = null;
 
   let accumulatedElapsed = 0;
   let resumeTimestamp: number | null = null;
@@ -377,11 +381,6 @@ export function initIcebergIntro(): () => void {
     }, REDUCED_COMPLETE);
   };
 
-  if (isReducedMotion) {
-    startReducedMotionExit();
-    return life.dispose;
-  }
-
   let line1Shown = false;
   let line1Hidden = false;
   let line2Shown = false;
@@ -444,7 +443,7 @@ export function initIcebergIntro(): () => void {
   };
 
   const startOrResumeRaf = (): void => {
-    if (life.isDisposed() || document.hidden || isReducedMotion || rafId !== null) {
+    if (life.isDisposed() || document.hidden || !imageReadyForIntro || isReducedMotion || rafId !== null) {
       return;
     }
     resumeTimestamp = performance.now();
@@ -456,22 +455,54 @@ export function initIcebergIntro(): () => void {
       pauseClock();
       stopRaf();
     } else {
-      startOrResumeRaf();
+      if (introHasStarted && !isReducedMotion) {
+        startOrResumeRaf();
+      } else {
+        startWhenReady();
+      }
     }
   };
 
   const onMotionChange = (): void => {
     if (reducedMotionQuery.matches && !isReducedMotion) {
       isReducedMotion = true;
-      startReducedMotionExit();
+      if (imageReadyForIntro && introHasStarted) {
+        startReducedMotionExit();
+      }
     }
+  };
+
+  const startWhenReady = (): void => {
+    if (life.isDisposed() || document.hidden || !imageReadyForIntro || introHasStarted) return;
+    introHasStarted = true;
+    if (isReducedMotion) {
+      startReducedMotionExit();
+    } else {
+      startOrResumeRaf();
+    }
+  };
+
+  const onImageDecoded = (): void => {
+    if (life.isDisposed() || imageReadyForIntro) return;
+    imageReadyForIntro = true;
+    life.clearTimeout(imageDecodeTimeoutId);
+    imageDecodeTimeoutId = null;
+    recalculate();
+    startWhenReady();
   };
 
   document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
   reducedMotionQuery.addEventListener("change", onMotionChange, { signal, passive: true });
 
-  if (!document.hidden) {
-    startOrResumeRaf();
+  if (imageReadyForIntro) {
+    startWhenReady();
+  } else {
+    imageDecodeTimeoutId = life.setTimeout(onImageDecoded, 300);
+    if (typeof img.decode === "function") {
+      void img.decode().then(onImageDecoded, onImageDecoded);
+    } else {
+      img.addEventListener("load", onImageDecoded, { signal, once: true, passive: true });
+    }
   }
 
   return life.dispose;

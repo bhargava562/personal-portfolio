@@ -3,6 +3,7 @@ import portfolioData from "../../data/portfolio.json";
 import { sanitizeHttpUrl, sanitizeMailtoUrl } from "../../utils/security";
 
 const { profile, socialProfiles } = portfolioData;
+const web3formsKey = import.meta.env.WEB3FORMS_ACCESS_KEY ?? "";
 
 const safeMailto = sanitizeMailtoUrl(profile.email);
 const safeResume = sanitizeHttpUrl(profile.resumeUrl || "/resume") ?? "/resume";
@@ -79,12 +80,36 @@ const safeLinkedin = sanitizeHttpUrl(linkedinProfile?.profileUrl);
         </div>
       </div>
 
-      <!-- Right Column: Zero-Backend Mail Composer -->
+      <!-- Right Column: Web3Forms Contact Composer -->
       <form
         id="contact-composer"
         class="contact-form glass-panel"
-        data-target-email={profile.email}
+        action="https://api.web3forms.com/submit"
+        method="POST"
       >
+        <input type="hidden" name="access_key" value={web3formsKey} />
+        <input type="hidden" name="subject" value="New message from Bhargava.dev" />
+        <input
+          type="checkbox"
+          name="botcheck"
+          style="display: none;"
+          tabindex="-1"
+          autocomplete="off"
+        />
+
+        <div class="form-field">
+          <label for="composer-name" class="meta-label form-label">YOUR NAME</label>
+          <input
+            id="composer-name"
+            name="name"
+            type="text"
+            required
+            autocomplete="name"
+            placeholder="Your name"
+            class="form-input"
+          />
+        </div>
+
         <div class="form-field">
           <label for="composer-email" class="meta-label form-label">YOUR EMAIL</label>
           <input
@@ -99,7 +124,7 @@ const safeLinkedin = sanitizeHttpUrl(linkedinProfile?.profileUrl);
         </div>
 
         <div class="form-field">
-          <label for="composer-message" class="meta-label form-label">MESSAGE</label>
+          <label for="composer-message" class="meta-label form-label">YOUR MESSAGE</label>
           <textarea
             id="composer-message"
             name="message"
@@ -110,15 +135,45 @@ const safeLinkedin = sanitizeHttpUrl(linkedinProfile?.profileUrl);
           ></textarea>
         </div>
 
+        <p id="composer-error" class="form-error" role="alert" hidden></p>
+
         <div class="form-actions">
-          <button type="submit" class="chamfer-submit-btn">
-            Open email client
+          <button id="composer-submit" type="submit" class="chamfer-submit-btn">
+            Send
           </button>
-          <p class="form-helper">
-            This opens your email client with the message addressed to {profile.email}.
-          </p>
         </div>
       </form>
+    </div>
+
+    <!-- Success Confirmation Popup Modal -->
+    <div
+      id="contact-toast"
+      class="contact-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-modal-title"
+      aria-describedby="contact-modal-desc"
+      hidden
+    >
+      <div class="contact-modal glass-panel">
+        <div class="modal-icon-ring" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+          </svg>
+        </div>
+        <h3 id="contact-modal-title" class="modal-title">Message Sent</h3>
+        <p id="contact-modal-desc" class="toast-message">
+          Your instinct was right — message delivered. Thanks for reaching out; I'll get back to you shortly.
+        </p>
+        <button
+          id="contact-toast-close"
+          type="button"
+          class="modal-ok-btn"
+        >
+          OK
+        </button>
+      </div>
     </div>
 
     <!-- Minimal Footer Strip -->
@@ -141,38 +196,161 @@ const safeLinkedin = sanitizeHttpUrl(linkedinProfile?.profileUrl);
 </section>
 
 <script>
-  import { buildSafeMailtoUrl } from "../../utils/security";
+  import { createSingletonLifecycle } from "../../scripts/lifecycle";
+
+  const composerLifecycle = createSingletonLifecycle();
 
   const initContactComposer = () => {
-    const form = document.getElementById("contact-composer") as HTMLFormElement | null;
-    const emailInput = document.getElementById("composer-email") as HTMLInputElement | null;
-    const messageInput = document.getElementById("composer-message") as HTMLTextAreaElement | null;
+    const life = composerLifecycle.begin();
 
-    if (!form || !emailInput || !messageInput) {
+    const form = document.getElementById("contact-composer") as HTMLFormElement | null;
+    const submitBtn = document.getElementById("composer-submit") as HTMLButtonElement | null;
+    const errorEl = document.getElementById("composer-error");
+    const toast = document.getElementById("contact-toast");
+    const toastClose = document.getElementById("contact-toast-close") as HTMLButtonElement | null;
+
+    if (!form || !submitBtn) {
       return;
     }
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+    const originalToastParent = toast?.parentElement ?? null;
+    const originalToastNext = toast?.nextSibling ?? null;
+    if (toast && toast.parentElement !== document.body) {
+      document.body.appendChild(toast);
+    }
 
-      const targetEmail = (form.dataset.targetEmail || "").trim();
-      const senderEmail = emailInput.value.trim();
-      const message = messageInput.value.trim();
+    let isSubmitting = false;
 
-      if (!targetEmail || !senderEmail || !message) {
-        form.reportValidity();
-        return;
+    const showError = (msg: string) => {
+      if (!errorEl) return;
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    };
+
+    const clearError = () => {
+      if (!errorEl) return;
+      errorEl.textContent = "";
+      errorEl.hidden = true;
+    };
+
+    const hideToast = () => {
+      if (toast) {
+        toast.hidden = true;
+        toast.classList.remove("is-visible");
       }
+    };
 
-      const mailtoUrl = buildSafeMailtoUrl(
-        targetEmail,
-        `Portfolio Inquiry from ${senderEmail}`,
-        `From: ${senderEmail}\n\n${message}`
+    const showToast = () => {
+      if (!toast) return;
+      toast.hidden = false;
+      toast.classList.add("is-visible");
+      toastClose?.focus();
+    };
+
+    if (toastClose) {
+      toastClose.addEventListener("click", hideToast, { signal: life.signal });
+    }
+
+    if (toast) {
+      toast.addEventListener(
+        "click",
+        (event: MouseEvent) => {
+          if (event.target === toast) {
+            hideToast();
+          }
+        },
+        { signal: life.signal }
       );
-      if (mailtoUrl) {
-        window.location.href = mailtoUrl;
+    }
+
+    life.onCleanup(() => {
+      if (toast && toast.parentElement === document.body) {
+        if (originalToastParent?.isConnected) {
+          originalToastParent.insertBefore(
+            toast,
+            originalToastNext?.parentElement === originalToastParent ? originalToastNext : null
+          );
+        } else {
+          toast.remove();
+        }
       }
     });
+
+    document.addEventListener(
+      "keydown",
+      (event: KeyboardEvent) => {
+        if (event.key === "Escape" && toast && !toast.hidden) {
+          hideToast();
+        }
+      },
+      { signal: life.signal }
+    );
+
+    form.addEventListener(
+      "submit",
+      async (event: SubmitEvent) => {
+        event.preventDefault();
+        if (isSubmitting || life.isDisposed()) return;
+
+        clearError();
+
+        if (!form.reportValidity()) {
+          return;
+        }
+
+        const formData = new FormData(form);
+        const accessKey = String(formData.get("access_key") ?? "").trim();
+        if (!accessKey) {
+          showError("Contact form is not configured yet. Please email directly.");
+          return;
+        }
+
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        try {
+          const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: formData,
+            headers: {
+              Accept: "application/json",
+            },
+          });
+
+          let payload: { success?: boolean; message?: string } | null = null;
+          try {
+            payload = (await response.json()) as { success?: boolean; message?: string };
+          } catch {
+            payload = null;
+          }
+
+          if (life.isDisposed()) return;
+
+          if (!response.ok || !payload?.success) {
+            showError(
+              payload?.message ||
+                "Unable to deliver message right now. Please try emailing directly."
+            );
+            return;
+          }
+
+          form.reset();
+          showToast();
+        } catch {
+          if (!life.isDisposed()) {
+            showError("Network error while sending message. Please try again.");
+          }
+        } finally {
+          if (!life.isDisposed()) {
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send";
+          }
+        }
+      },
+      { signal: life.signal }
+    );
   };
 
   if (document.readyState === "loading") {
@@ -373,7 +551,114 @@ const safeLinkedin = sanitizeHttpUrl(linkedinProfile?.profileUrl);
     transition: transform 0.2s ease;
   }
 
-  .chamfer-submit-btn:hover {
+  .chamfer-submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  .chamfer-submit-btn:disabled {
+    opacity: 0.72;
+    cursor: wait;
+  }
+
+  .form-error {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #fb7185;
+    line-height: 1.45;
+  }
+
+  .form-error[hidden] {
+    display: none;
+  }
+
+  /* Abyssal Success Confirmation Popup Modal */
+  .contact-modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .contact-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(3, 5, 10, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .contact-modal {
+    width: min(420px, 100%);
+    padding: 1.75rem 1.5rem 1.5rem;
+    border-radius: 18px;
+    background: rgba(8, 15, 29, 0.96);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    box-shadow:
+      0 24px 60px rgba(2, 5, 12, 0.85),
+      0 0 32px rgba(56, 189, 248, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.9rem;
+  }
+
+  .modal-icon-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.42);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .toast-message {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary, #cbd5e1);
+  }
+
+  .modal-ok-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    margin-top: 0.35rem;
+    min-width: 112px;
+    min-height: 44px;
+    padding: 0.65rem 1.5rem;
+    border: none;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 9px),
+      calc(100% - 9px) 100%,
+      0 100%
+    );
+    background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%);
+    color: #03050a;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .modal-ok-btn:hover {
     transform: translateY(-1px);
     filter: brightness(1.08);
   }

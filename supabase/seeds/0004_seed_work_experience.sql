@@ -48,6 +48,20 @@ CROSS JOIN (
       1
     ),
     (
+      'Java Developer Intern',
+      'Infosys Springboard',
+      'Internship',
+      'Remote',
+      DATE '2025-11-01',
+      DATE '2026-02-28',
+      ARRAY[
+        'Built a full-stack enterprise architecture using Spring Boot 3 and React TypeScript with 100% type safety and REST API compliance.',
+        'Implemented JPA @Version optimistic locking with automated OptimisticLockException retries to guarantee zero double-booking under concurrent seat reservation load.',
+        'Configured Spring Security 6 with stateless JWT authentication, Google OAuth 2.0, and Role-Based Access Control (RBAC), containerized with Docker over PostgreSQL.'
+      ],
+      2
+    ),
+    (
       'Front-End Developer Intern',
       'TEN: Brain Research',
       'Internship',
@@ -58,7 +72,7 @@ CROSS JOIN (
         'Troubleshot UI crashes, memory leaks, and re-renders across 28 React.js components (8 routes) via Error Boundaries, useCallback, and useEffect (1.62s LCP).',
         'Delivered clean production builds (13.39s, HTTP 200) by testing UI layouts in Google Chrome and resolving Git conflicts across team PRs.'
       ],
-      2
+      3
     )
 ) AS seed(
   role_title,

@@ -1,10 +1,13 @@
 import { createSingletonLifecycle } from "./lifecycle";
 
 const DESKTOP_BREAKPOINT = 1024;
-const DESKTOP_PARTICLE_COUNT = 52;
-const MOBILE_PARTICLE_COUNT = 22;
-const MAX_DPR = 1.5;
+const DESKTOP_PARTICLE_COUNT = 32;
+const MOBILE_PARTICLE_COUNT = 14;
+const MAX_DPR = 1.25;
+const FRAME_INTERVAL_MS = 1000 / 30;
 const RESIZE_DEBOUNCE_MS = 150;
+const FAST_SCROLL_THRESHOLD_PX_PER_MS = 1.1;
+const FAST_SCROLL_COOLDOWN_MS = 180;
 
 const LINK_DIST_DESKTOP = 140;
 const LINK_DIST_MOBILE = 105;
@@ -83,6 +86,9 @@ export function initSpatialBackground(): () => void {
   let animRafId: number | null = null;
   let scrollRafId: number | null = null;
   let resizeTimerId: number | null = null;
+  let scrollResumeTimerId: number | null = null;
+  let lastScrollAt = performance.now();
+  let lastScrollY = window.scrollY;
 
   const cancelScrollRaf = (): void => {
     if (scrollRafId !== null) {
@@ -142,6 +148,7 @@ export function initSpatialBackground(): () => void {
 
   const particles: Particle[] = [];
   let pulses: DataPulse[] = [];
+  let lastRenderedAt = 0;
 
   const syncParticlePool = (): void => {
     const target = getTargetCount(vpWidth);
@@ -329,6 +336,7 @@ export function initSpatialBackground(): () => void {
       window.cancelAnimationFrame(animRafId);
       animRafId = null;
     }
+    lastRenderedAt = 0;
   };
 
   const canAnimate = (): boolean =>
@@ -337,12 +345,15 @@ export function initSpatialBackground(): () => void {
     !reducedMotionQuery.matches &&
     isIntroDismissed();
 
-  const tick = (): void => {
+  const tick = (now: number): void => {
     animRafId = null;
     if (!canAnimate()) {
       return;
     }
-    drawFrame(true);
+    if (lastRenderedAt === 0 || now - lastRenderedAt >= FRAME_INTERVAL_MS) {
+      drawFrame(true);
+      lastRenderedAt = now;
+    }
     animRafId = window.requestAnimationFrame(tick);
   };
 
@@ -368,6 +379,8 @@ export function initSpatialBackground(): () => void {
       cancelScrollRaf();
       life.clearTimeout(resizeTimerId);
       resizeTimerId = null;
+      life.clearTimeout(scrollResumeTimerId);
+      scrollResumeTimerId = null;
       return;
     }
     // A debounced resize can be canceled while hidden. Re-sync the canvas once
@@ -383,6 +396,23 @@ export function initSpatialBackground(): () => void {
 
   const onMotionChange = (): void => {
     startOrSyncLoop();
+  };
+
+  const onFastScroll = (): void => {
+    const now = performance.now();
+    const y = window.scrollY;
+    const elapsed = now - lastScrollAt;
+    const speed = elapsed > 0 ? Math.abs(y - lastScrollY) / elapsed : 0;
+    lastScrollAt = now;
+    lastScrollY = y;
+
+    if (speed < FAST_SCROLL_THRESHOLD_PX_PER_MS || !canAnimate()) return;
+    stopLoop();
+    life.clearTimeout(scrollResumeTimerId);
+    scrollResumeTimerId = life.setTimeout(() => {
+      scrollResumeTimerId = null;
+      startOrSyncLoop();
+    }, FAST_SCROLL_COOLDOWN_MS);
   };
 
   const onResize = (): void => {
@@ -415,6 +445,7 @@ export function initSpatialBackground(): () => void {
   }
 
   document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
+  window.addEventListener("scroll", onFastScroll, { signal, passive: true });
   window.addEventListener("resize", onResize, { signal, passive: true });
   window.addEventListener("pointermove", onPointerMove, { signal, passive: true });
   document.documentElement.addEventListener("mouseleave", onPointerLeave, { signal, passive: true });
@@ -423,6 +454,8 @@ export function initSpatialBackground(): () => void {
 
   life.onCleanup(() => {
     stopLoop();
+    life.clearTimeout(scrollResumeTimerId);
+    scrollResumeTimerId = null;
     resizeTimerId = null;
     particles.length = 0;
     pulses.length = 0;

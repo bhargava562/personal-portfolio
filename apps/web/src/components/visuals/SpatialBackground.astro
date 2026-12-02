@@ -21,19 +21,8 @@
 
   <div class="horizon-arc"></div>
 
-  <!-- Orbital Artwork & Hairline Perspective Rings -->
+  <!-- Orbital Hairline Perspective Rings -->
   <div class="orbital-stage">
-    <img
-      id="hero-orbital-art"
-      class="orbital-art orbital-drift"
-      src="/hero-orbital.webp"
-      alt=""
-      width="1376"
-      height="768"
-      fetchpriority="high"
-      decoding="async"
-    />
-
     <svg
       class="orbital-rings orbital-drift"
       viewBox="0 0 1200 1200"
@@ -100,18 +89,6 @@
   const mountSpatialBackground = () => {
     cleanupBg?.();
     cleanupBg = initSpatialBackground();
-
-    const orbitalArt = document.getElementById("hero-orbital-art") as HTMLImageElement | null;
-    if (orbitalArt) {
-      const hideIfBroken = () => {
-        orbitalArt.style.display = "none";
-      };
-
-      orbitalArt.addEventListener("error", hideIfBroken, { once: true });
-      if (orbitalArt.complete && orbitalArt.naturalWidth === 0) {
-        hideIfBroken();
-      }
-    }
   };
 
   if (document.readyState === "loading") {
@@ -141,8 +118,6 @@
   .aurora-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(110px);
-    will-change: transform;
   }
 
   .aurora-orb--cyan {
@@ -152,7 +127,7 @@
     max-height: 760px;
     top: -16%;
     left: 14%;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.9), transparent 70%);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.46) 0%, rgba(56, 189, 248, 0.2) 42%, rgba(56, 189, 248, 0.06) 68%, transparent 100%);
     opacity: calc(0.22 - var(--scroll-depth, 0) * 0.08);
     animation: aurora-drift-a 20s ease-in-out infinite alternate;
   }
@@ -164,7 +139,7 @@
     max-height: 680px;
     top: 18%;
     right: -10%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.9), transparent 70%);
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.44) 0%, rgba(59, 130, 246, 0.19) 42%, rgba(59, 130, 246, 0.06) 68%, transparent 100%);
     opacity: calc(0.22 - var(--scroll-depth, 0) * 0.04);
     animation: aurora-drift-b 24s ease-in-out infinite alternate;
   }
@@ -176,7 +151,7 @@
     max-height: 640px;
     bottom: -14%;
     left: -8%;
-    background: radial-gradient(circle, rgba(129, 140, 248, 0.85), transparent 70%);
+    background: radial-gradient(circle, rgba(129, 140, 248, 0.42) 0%, rgba(129, 140, 248, 0.18) 42%, rgba(129, 140, 248, 0.05) 68%, transparent 100%);
     opacity: calc(0.16 + var(--scroll-depth, 0) * 0.08);
     animation: aurora-drift-c 28s ease-in-out infinite alternate;
   }
@@ -188,7 +163,7 @@
     max-height: 560px;
     bottom: -18%;
     right: 12%;
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.72), transparent 70%);
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.36) 0%, rgba(245, 158, 11, 0.15) 42%, rgba(245, 158, 11, 0.04) 68%, transparent 100%);
     opacity: calc(0.05 + var(--scroll-depth, 0) * 0.14);
     animation: aurora-drift-b 26s ease-in-out infinite alternate-reverse;
   }
@@ -201,7 +176,6 @@
     height: 145vh;
     mix-blend-mode: screen;
     opacity: calc(0.32 - var(--scroll-depth, 0) * 0.16);
-    will-change: transform;
   }
 
   .god-ray--left {

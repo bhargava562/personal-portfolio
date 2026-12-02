@@ -16,6 +16,7 @@ export default defineConfig({
     checkOrigin: true,
   },
   vite: {
+    envDir: "../..",
     build: {
       assetsInlineLimit: (filePath) =>
         filePath.endsWith(".js") || filePath.endsWith(".mjs") ? false : undefined,

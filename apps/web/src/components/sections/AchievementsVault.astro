@@ -265,8 +265,6 @@ const CARD_THEMES = [
     color: var(--text-primary);
     font-size: 1.15rem;
     cursor: pointer;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition: transform 0.2s ease;
   }
 
@@ -309,13 +307,10 @@ const CARD_THEMES = [
     box-shadow:
       0 18px 46px rgba(2, 5, 12, 0.72),
       0 0 32px var(--card-glow, rgba(56, 189, 248, 0.16));
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     overflow: hidden;
     transition:
       transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.36s ease;
-    will-change: transform, opacity;
   }
 
   .flashcard-wash {

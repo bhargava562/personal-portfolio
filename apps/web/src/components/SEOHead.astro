@@ -8,15 +8,17 @@ export interface Props {
   ogImage?: string;
   ogType?: "website" | "profile" | "article";
   jsonLd?: Record<string, unknown>;
+  preloadLcpImage?: boolean;
 }
 
 const {
   title = "Bhargava A — Backend, AI & Systems Software Engineer",
   description = "Backend, AI & Systems-focused Software Engineering student. Building resilient backend services, multi-agent pipelines, and edge architectures with Java, Python, TypeScript, Spring Boot, FastAPI, and Astro.",
   canonicalUrl,
-  ogImage = "/hero-orbital.webp",
+  ogImage = "/iceberg.webp",
   ogType = "profile",
   jsonLd,
+  preloadLcpImage = false,
 } = Astro.props;
 
 // Determine clean canonical URL without query parameters or hashes
@@ -24,7 +26,7 @@ const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, "") : "https:/
 const cleanPathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const defaultCanonical = `${siteUrl}${cleanPathname === "/" ? "" : cleanPathname}`;
 const resolvedCanonical = sanitizeHttpUrl(canonicalUrl) || defaultCanonical;
-const safeOgImageInput = sanitizeHttpUrl(ogImage) || "/hero-orbital.webp";
+const safeOgImageInput = sanitizeHttpUrl(ogImage) || "/iceberg.webp";
 const resolvedOgImage = safeOgImageInput.startsWith("http")
   ? safeOgImageInput
   : `${siteUrl}${safeOgImageInput.startsWith("/") ? safeOgImageInput : `/${safeOgImageInput}`}`;
@@ -102,6 +104,7 @@ const serializedJsonLd = JSON.stringify(activeJsonLd)
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={resolvedCanonical} />
+{preloadLcpImage && <link rel="preload" as="image" href="/iceberg.webp" fetchpriority="high" />}
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
 <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
@@ -123,8 +126,9 @@ const serializedJsonLd = JSON.stringify(activeJsonLd)
 <meta name="twitter:image" content={resolvedOgImage} />
 
 <!-- Favicon Links -->
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="any" />
+<link rel="shortcut icon" href="/favicon.ico?v=2" />
 
 <!-- Google Fonts: Exo 2, Inter, JetBrains Mono -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />

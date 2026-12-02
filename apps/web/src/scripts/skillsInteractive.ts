@@ -1,7 +1,8 @@
 import { createSingletonLifecycle } from "./lifecycle";
 
-const VIEWPORT_MARGIN = 12;
-const DIALOGUE_GAP = 10;
+const SAFE_MARGIN = 14;
+const SAFE_TOP_MIN = 96;
+const DIALOGUE_GAP = 12;
 const RESIZE_DEBOUNCE_MS = 120;
 
 const lifecycle = createSingletonLifecycle();
@@ -43,7 +44,7 @@ export function initSkillsInteractive(): () => void {
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // 1. Floating Proof Dialogue
+  // 1. Floating Proof Dialogue (portaled to document.body to avoid section containment/clipping)
   const dialogue = document.getElementById("skill-proof-dialogue");
   const nameEl = document.getElementById("proof-skill-name");
   const categoryEl = document.getElementById("proof-skill-category");
@@ -51,9 +52,21 @@ export function initSkillsInteractive(): () => void {
   const pctEl = document.getElementById("proof-skill-pct");
   const textEl = document.getElementById("proof-skill-text");
 
-  const chips = Array.from(section.querySelectorAll<HTMLButtonElement>(".skill-chip"));
+  const originalParent = dialogue?.parentElement ?? null;
+  const originalNextSibling = dialogue?.nextSibling ?? null;
+  if (dialogue && dialogue.parentElement !== document.body) {
+    document.body.appendChild(dialogue);
+  }
+
   let activeChip: HTMLButtonElement | null = null;
   let pinnedChip: HTMLButtonElement | null = null;
+
+  const getSafeTop = (): number => {
+    const navbar = document.getElementById("site-navbar");
+    if (!navbar) return SAFE_TOP_MIN;
+    const navBottom = Math.ceil(navbar.getBoundingClientRect().bottom + 12);
+    return Math.max(SAFE_TOP_MIN, navBottom);
+  };
 
   const positionDialogue = (chip: HTMLButtonElement): void => {
     if (!dialogue || dialogue.hidden) return;
@@ -62,23 +75,23 @@ export function initSkillsInteractive(): () => void {
     const dlgRect = dialogue.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    const safeTop = getSafeTop();
 
     const rawLeft = chipRect.left + chipRect.width / 2 - dlgRect.width / 2;
-    const maxLeft = Math.max(VIEWPORT_MARGIN, vw - dlgRect.width - VIEWPORT_MARGIN);
-    const left = clamp(rawLeft, VIEWPORT_MARGIN, maxLeft);
+    const maxLeft = Math.max(SAFE_MARGIN, vw - dlgRect.width - SAFE_MARGIN);
+    const left = clamp(rawLeft, SAFE_MARGIN, maxLeft);
 
-    const spaceAbove = chipRect.top - VIEWPORT_MARGIN;
-    const spaceBelow = vh - chipRect.bottom - VIEWPORT_MARGIN;
+    const aboveTop = chipRect.top - dlgRect.height - DIALOGUE_GAP;
     let top: number;
 
-    if (spaceAbove >= dlgRect.height + DIALOGUE_GAP || spaceAbove >= spaceBelow) {
-      top = chipRect.top - dlgRect.height - DIALOGUE_GAP;
+    if (aboveTop >= safeTop) {
+      top = aboveTop;
     } else {
       top = chipRect.bottom + DIALOGUE_GAP;
     }
 
-    const maxTop = Math.max(VIEWPORT_MARGIN, vh - dlgRect.height - VIEWPORT_MARGIN);
-    top = clamp(top, VIEWPORT_MARGIN, maxTop);
+    const maxTop = Math.max(safeTop, vh - dlgRect.height - SAFE_MARGIN);
+    top = clamp(top, safeTop, maxTop);
 
     dialogue.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
   };
@@ -115,47 +128,75 @@ export function initSkillsInteractive(): () => void {
     }
     pinnedChip = null;
     if (dialogue) {
+      dialogue.classList.remove("is-pinned");
       dialogue.hidden = true;
     }
   };
 
-  for (const chip of chips) {
-    const onMouseEnter = (): void => {
-      if (pinnedChip && pinnedChip !== chip) return;
+  const onSectionPointerOver = (event: PointerEvent): void => {
+    const target = event.target as Element | null;
+    const chip = target?.closest<HTMLButtonElement>("[data-skill-chip]");
+    if (!chip) return;
+
+    if (event.pointerType === "mouse") {
+      pinnedChip = null;
+      dialogue?.classList.remove("is-pinned");
       showDialogue(chip);
-    };
+    }
+  };
 
-    const onMouseLeave = (): void => {
-      if (pinnedChip === chip) return;
-      hideDialogue(false);
-    };
+  const onSectionPointerOut = (event: PointerEvent): void => {
+    if (event.pointerType !== "mouse") return;
+    const target = event.target as Element | null;
+    const chip = target?.closest<HTMLButtonElement>("[data-skill-chip]");
+    if (!chip || pinnedChip === chip) return;
 
-    const onFocus = (): void => {
+    const related = event.relatedTarget as Element | null;
+    const nextChip = related?.closest<HTMLButtonElement>("[data-skill-chip]");
+    if (nextChip) return;
+
+    hideDialogue(false);
+  };
+
+  const onSectionFocusIn = (event: FocusEvent): void => {
+    const target = event.target as Element | null;
+    const chip = target?.closest<HTMLButtonElement>("[data-skill-chip]");
+    if (chip) {
       showDialogue(chip);
-    };
+    }
+  };
 
-    const onBlur = (): void => {
-      if (pinnedChip === chip) return;
-      hideDialogue(false);
-    };
+  const onSectionFocusOut = (event: FocusEvent): void => {
+    const target = event.target as Element | null;
+    const chip = target?.closest<HTMLButtonElement>("[data-skill-chip]");
+    if (!chip || pinnedChip === chip) return;
 
-    const onClick = (event: MouseEvent): void => {
-      event.stopPropagation();
-      if (pinnedChip === chip) {
-        pinnedChip = null;
-        hideDialogue(true);
-      } else {
-        pinnedChip = chip;
-        showDialogue(chip);
-      }
-    };
+    const related = event.relatedTarget as Element | null;
+    if (related?.closest("[data-skill-chip]")) return;
 
-    chip.addEventListener("mouseenter", onMouseEnter, { signal, passive: true });
-    chip.addEventListener("mouseleave", onMouseLeave, { signal, passive: true });
-    chip.addEventListener("focus", onFocus, { signal, passive: true });
-    chip.addEventListener("blur", onBlur, { signal, passive: true });
-    chip.addEventListener("click", onClick, { signal, passive: true });
-  }
+    hideDialogue(false);
+  };
+
+  const onSectionClick = (event: MouseEvent): void => {
+    const target = event.target as Element | null;
+    const chip = target?.closest<HTMLButtonElement>("[data-skill-chip]");
+    if (!chip) return;
+
+    event.stopPropagation();
+    if (pinnedChip === chip) {
+      hideDialogue(true);
+    } else {
+      pinnedChip = chip;
+      dialogue?.classList.add("is-pinned");
+      showDialogue(chip);
+    }
+  };
+
+  section.addEventListener("pointerover", onSectionPointerOver, { signal, passive: true });
+  section.addEventListener("pointerout", onSectionPointerOut, { signal, passive: true });
+  section.addEventListener("focusin", onSectionFocusIn, { signal, passive: true });
+  section.addEventListener("focusout", onSectionFocusOut, { signal, passive: true });
+  section.addEventListener("click", onSectionClick, { signal, passive: true });
 
   // 2. Readiness Matrix Bidirectional Sync + Active Domain Focus Card
   const axisGroups = Array.from(
@@ -265,16 +306,10 @@ export function initSkillsInteractive(): () => void {
   };
 
   const onViewportScroll = (): void => {
-    if (life.isDisposed() || document.hidden || !activeChip || !dialogue || dialogue.hidden) {
+    if (life.isDisposed() || !activeChip || !dialogue || dialogue.hidden) {
       return;
     }
-    if (scrollRafId !== null) return;
-    scrollRafId = window.requestAnimationFrame(() => {
-      scrollRafId = null;
-      if (!life.isDisposed() && !document.hidden && activeChip && dialogue && !dialogue.hidden) {
-        positionDialogue(activeChip);
-      }
-    });
+    hideDialogue(true);
   };
 
   const onViewportResize = (): void => {
@@ -335,7 +370,13 @@ export function initSkillsInteractive(): () => void {
     cancelScrollRaf();
     resizeTimerId = null;
     hideDialogue(true);
-    chips.length = 0;
+    if (dialogue && dialogue.parentElement === document.body) {
+      if (originalParent?.isConnected) {
+        originalParent.insertBefore(dialogue, originalNextSibling?.parentElement === originalParent ? originalNextSibling : null);
+      } else {
+        dialogue.remove();
+      }
+    }
     axisGroups.length = 0;
     readinessRows.length = 0;
   });

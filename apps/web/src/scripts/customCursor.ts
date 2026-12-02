@@ -1,10 +1,10 @@
 import { createSingletonLifecycle } from "./lifecycle";
 
-const LERP_EASE = 0.18;
-const SNAP_THRESHOLD = 0.1;
+const LERP_EASE = 0.22;
+const SNAP_THRESHOLD = 0.2;
 
 const INTERACTIVE_SELECTOR =
-  'a, button, [role="button"], .orbit-badge, [data-cursor="interactive"]';
+  'a, button, [role="button"], .orbit-item, .orbit-badge, [data-cursor="interactive"]';
 const INPUT_SELECTOR = "input, textarea, select, [contenteditable]";
 
 const lifecycle = createSingletonLifecycle();
@@ -33,7 +33,8 @@ export function initCustomCursor(): () => void {
   const { signal } = life;
 
   const cursorEl = document.getElementById("custom-cursor");
-  if (!cursorEl) {
+  const ringEl = cursorEl?.querySelector<HTMLElement>(".cursor-ring");
+  if (!cursorEl || !ringEl) {
     life.dispose();
     return life.dispose;
   }
@@ -82,7 +83,7 @@ export function initCustomCursor(): () => void {
     const dx = targetX - currentX;
     const dy = targetY - currentY;
 
-    if (Math.abs(dx) < SNAP_THRESHOLD && Math.abs(dy) < SNAP_THRESHOLD) {
+    if (Math.hypot(dx, dy) < SNAP_THRESHOLD) {
       currentX = targetX;
       currentY = targetY;
       cursorEl.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
@@ -140,12 +141,12 @@ export function initCustomCursor(): () => void {
     ensureRaf();
   };
 
-  const onMouseDown = (): void => {
+  const onPointerDown = (): void => {
     if (life.isDisposed() || !introReady) return;
     cursorEl.classList.add("is-pressed");
   };
 
-  const onMouseUp = (): void => {
+  const onPointerUp = (): void => {
     if (life.isDisposed()) return;
     cursorEl.classList.remove("is-pressed");
   };
@@ -194,9 +195,9 @@ export function initCustomCursor(): () => void {
   }
 
   document.addEventListener("pointermove", onPointerMove, { signal, passive: true });
-  document.addEventListener("mousedown", onMouseDown, { signal, passive: true });
-  document.addEventListener("mouseup", onMouseUp, { signal, passive: true });
-  document.documentElement.addEventListener("mouseleave", onPointerOut, { signal, passive: true });
+  document.addEventListener("pointerdown", onPointerDown, { signal, passive: true });
+  document.addEventListener("pointerup", onPointerUp, { signal, passive: true });
+  document.documentElement.addEventListener("pointerleave", onPointerOut, { signal, passive: true });
   window.addEventListener("blur", onPointerOut, { signal, passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange, { signal, passive: true });
   pointerFineQuery.addEventListener("change", onEnvironmentChange, { signal, passive: true });
