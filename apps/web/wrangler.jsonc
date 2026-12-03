@@ -15,5 +15,8 @@
       "binding": "PORTFOLIO_KV",
       "id": "05e3b7ea0a044eb5844db72812c4c6a8"
     }
-  ]
+  ],
+  "vars": {
+    "SUPABASE_STORAGE_URL": "https://eqwajpmzlpnwyuegcykc.supabase.co/storage/v1/object/public/"
+  }
 }
