@@ -253,7 +253,7 @@ const MARKER_STYLES: Record<
 
   .section-header {
     max-width: 720px;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.25rem;
   }
 
   .deck-shell {
@@ -306,10 +306,10 @@ const MARKER_STYLES: Record<
 
   .deck-stage {
     position: relative;
-    min-height: 420px;
+    min-height: 360px;
     display: grid;
     place-items: center;
-    padding: 0.5rem 0;
+    padding: 0.35rem 0;
     touch-action: pan-y;
   }
 
@@ -320,8 +320,8 @@ const MARKER_STYLES: Record<
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.95rem;
-    padding: clamp(1.2rem, 2.6vw, 1.65rem);
+    gap: 0.7rem;
+    padding: clamp(1rem, 2.2vw, 1.35rem);
     border-radius: 20px;
     background: rgba(11, 17, 30, 0.92);
     border: 1px solid var(--card-border, var(--border-cyan));
@@ -432,7 +432,8 @@ const MARKER_STYLES: Record<
   .flashcard-media {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
+    max-height: clamp(175px, 24vw, 220px);
     border-radius: 12px;
     overflow: hidden;
     background: rgba(6, 13, 31, 0.85);
@@ -440,6 +441,14 @@ const MARKER_STYLES: Record<
   }
 
   .flashcard-media.is-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(
+      circle at 50% 45%,
+      rgba(18, 30, 56, 0.9),
+      rgba(6, 13, 31, 0.96)
+    );
     border-color: var(--card-border, rgba(56, 189, 248, 0.25));
   }
 
@@ -448,6 +457,14 @@ const MARKER_STYLES: Record<
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  .flashcard-media.is-fallback .flashcard-img {
+    width: auto;
+    max-width: 72%;
+    max-height: 155px;
+    object-fit: contain;
+    padding: 0.5rem;
   }
 
   .flashcard-body {
@@ -503,8 +520,8 @@ const MARKER_STYLES: Record<
   .flashcard-proof-btn {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
+    min-height: 40px;
+    padding: 0.4rem 0.9rem;
     border-radius: 10px;
     border: 1px solid var(--card-border, var(--border-cyan));
     background: var(--card-pill-bg, rgba(56, 189, 248, 0.12));
