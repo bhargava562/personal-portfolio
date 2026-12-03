@@ -42,7 +42,6 @@ function formatPubDate(iso: string): string {
     <div class="pub-list">
       {publications.map((pub) => {
         const safePubUrl = sanitizeHttpUrl(pub.publicationUrl);
-        const safeDoiUrl = pub.doi ? sanitizeHttpUrl(`https://doi.org/${encodeURIComponent(pub.doi)}`) : null;
         const dateBadge = pub.conferenceDates || formatPubDate(pub.publishedDate);
 
         return (
@@ -84,31 +83,25 @@ function formatPubDate(iso: string): string {
                   </svg>
                   <span>Published {formatPubDate(pub.publishedDate)}</span>
                 </span>
+
+                {pub.doi && (
+                  <span class="meta-chip text-mono">
+                    <span>DOI: {pub.doi}</span>
+                  </span>
+                )}
               </div>
             </div>
 
-            {(safePubUrl || safeDoiUrl) && (
+            {safePubUrl && (
               <div class="pub-action-dock">
-                {safePubUrl && (
-                  <a
-                    href={safePubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="ieee-btn"
-                  >
-                    Read on IEEE Xplore ↗
-                  </a>
-                )}
-                {safeDoiUrl && (
-                  <a
-                    href={safeDoiUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="doi-link text-mono"
-                  >
-                    DOI ↗
-                  </a>
-                )}
+                <a
+                  href={safePubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ieee-btn"
+                >
+                  Read on IEEE Xplore ↗
+                </a>
               </div>
             )}
           </article>
@@ -310,33 +303,10 @@ function formatPubDate(iso: string): string {
     box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
   }
 
-  .doi-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0.55rem 0.95rem;
-    border-radius: 12px;
-    border: 1px solid var(--border-subtle);
-    background: rgba(6, 13, 31, 0.72);
-    color: var(--text-secondary);
-    font-size: 0.78rem;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    transition: none;
-  }
-
-  .doi-link:hover {
-    border-color: var(--accent-cyan);
-    color: var(--text-primary);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .pub-card,
     .pub-grid-sheen,
-    .ieee-btn,
-    .doi-link {
+    .ieee-btn {
       transition: none;
     }
   }
