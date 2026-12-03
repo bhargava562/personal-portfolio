@@ -138,17 +138,28 @@ export function encodePortfolioSnapshot(raw: PortfolioSnapshot): {
         displayOrder: item.displayOrder,
       })),
     ),
-    achievements: sortByDisplayOrder(
-      raw.achievements.map((item) => ({
+    achievements: [...raw.achievements]
+      .map((item) => ({
         id: item.id,
         title: item.title.trim(),
         organizer: normalizeOptionalString(item.organizer),
         summary: item.summary.trim(),
         achievedDate: normalizeDate(item.achievedDate),
         proofUrl: normalizeOptionalString(item.proofUrl),
+        imageUrl: normalizeOptionalString(item.imageUrl),
+        linkedinUrl: normalizeOptionalString(item.linkedinUrl),
+        markerType: item.markerType,
+        markerLabel: item.markerLabel.trim(),
+        sortOrder: item.sortOrder,
+        highlights: normalizeStringArray(item.highlights),
         displayOrder: item.displayOrder,
-      })),
-    ),
+      }))
+      .sort(
+        (a, b) =>
+          a.sortOrder - b.sortOrder ||
+          a.displayOrder - b.displayOrder ||
+          a.id.localeCompare(b.id),
+      ),
     publications: sortByDisplayOrder(
       raw.publications.map((item) => ({
         id: item.id,

@@ -94,6 +94,12 @@ interface AchievementRow {
   summary: string;
   achieved_date: string | null;
   proof_url: string | null;
+  image_url: string | null;
+  linkedin_url: string | null;
+  marker_type: SnapshotAchievement["markerType"];
+  marker_label: string;
+  sort_order: number;
+  highlights: string[] | null;
   display_order: number;
 }
 
@@ -171,6 +177,27 @@ function assertQueryOk<T>(
 }
 
 /**
+ * Normalizes an achievement image reference from Postgres.
+ * Preserves relative storage suffixes (e.g. `achievements/yetanother.webp`)
+ * so `apps/web` resolves them against `SUPABASE_STORAGE_URL` without hardcoding project URLs.
+ */
+function normalizeAchievementImageRef(
+  rawImageUrl: string | null | undefined,
+): string | null {
+  if (typeof rawImageUrl !== "string") {
+    return null;
+  }
+  const trimmed = rawImageUrl.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return trimmed.replace(/^\/+/, "");
+}
+
+/**
  * Supabase adapter implementing PortfolioSnapshotSource.
  * Uses explicit L0-safe column projections and transforms snake_case rows into camelCase domain types.
  */
@@ -242,9 +269,11 @@ export class SupabaseSnapshotAdapter implements PortfolioSnapshotSource {
       this.client
         .from("achievements")
         .select(
-          "id, title, organizer, summary, achieved_date, proof_url, display_order",
+          "id, title, organizer, summary, achieved_date, proof_url, image_url, linkedin_url, marker_type, marker_label, sort_order, highlights, display_order",
         )
         .eq("profile_id", profileId)
+        .order("sort_order", { ascending: true })
+        .order("display_order", { ascending: true })
         .returns<AchievementRow[]>(),
       this.client
         .from("publications")
@@ -348,6 +377,12 @@ export class SupabaseSnapshotAdapter implements PortfolioSnapshotSource {
       summary: row.summary,
       achievedDate: row.achieved_date,
       proofUrl: row.proof_url,
+      imageUrl: normalizeAchievementImageRef(row.image_url),
+      linkedinUrl: row.linkedin_url,
+      markerType: row.marker_type,
+      markerLabel: row.marker_label,
+      sortOrder: row.sort_order,
+      highlights: Array.isArray(row.highlights) ? row.highlights : [],
       displayOrder: row.display_order,
     }));
 

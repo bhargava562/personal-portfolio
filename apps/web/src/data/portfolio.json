@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T07:01:23.959Z",
+  "generatedAt": "2026-12-03T12:40:11.744Z",
   "profile": {
     "id": "b0af9506-cc95-47c7-850b-f28e06c2fdae",
     "slug": "main",
@@ -563,37 +563,16 @@
       "id": "1be887e0-9a80-47db-8733-3a6fff86d962",
       "title": "Yet Another Hackathon 26",
       "organizer": "Sri Venkateswara College of Engineering",
-      "summary": "2nd Runner up - Rs 15000 at Yet Another Hackathon 26 hosted by Sri Venkateswara College of Engineering.",
+      "summary": "2nd Runner-Up (Rs 15,000) at Yet Another Hackathon 26 hosted by Sri Venkateswara College of Engineering.",
       "achievedDate": "2026-02-21",
       "proofUrl": null,
+      "imageUrl": "achievements/yetanother.webp",
+      "linkedinUrl": "https://lnkd.in/p/dk4qSVec",
+      "markerType": "runner_up",
+      "markerLabel": "2nd Runner-Up",
+      "sortOrder": 1,
+      "highlights": [],
       "displayOrder": 1
-    },
-    {
-      "id": "00a0a4cd-aea3-4b38-a177-7d8dfacd3654",
-      "title": "HackerRank Orchestrate 2026",
-      "organizer": "HackerRank",
-      "summary": "Achieved Rank 452 / 12,885 (Top 3.5%) in HackerRank Orchestrate 2026.",
-      "achievedDate": null,
-      "proofUrl": null,
-      "displayOrder": 2
-    },
-    {
-      "id": "15cc4a82-c6c3-4664-b579-b960a2a19d74",
-      "title": "TCS CodeVita Season 13",
-      "organizer": "Tata Consultancy Services (TCS)",
-      "summary": "Achieved Global Rank 16,875 in TCS CodeVita Season 13.",
-      "achievedDate": null,
-      "proofUrl": null,
-      "displayOrder": 3
-    },
-    {
-      "id": "2426a7ae-f3f2-478c-9171-27fe728169fc",
-      "title": "HackNexa26",
-      "organizer": "GDGOC RMK Engineering College",
-      "summary": "Top 10 Finalist at HackNexa26 organized by GDGOC RMK Engineering College (TN-Epic).",
-      "achievedDate": "2026-01-08",
-      "proofUrl": null,
-      "displayOrder": 4
     },
     {
       "id": "bc503b7e-0299-46cb-944f-a679e0f91263",
@@ -602,25 +581,13 @@
       "summary": "Top 11 Finalist at IOB - CyberNova Hackathon (PSB Hackathon Series) by Indian Overseas Bank.",
       "achievedDate": "2026-08-20",
       "proofUrl": null,
-      "displayOrder": 5
-    },
-    {
-      "id": "b7c36ca6-5fc4-4edf-bb83-3efb20964e6b",
-      "title": "UWA Hack for Impact 2026",
-      "organizer": "University of western Australia",
-      "summary": "Top 15 Finalist at UWA Hack for Impact 2026.",
-      "achievedDate": "2026-04-13",
-      "proofUrl": null,
-      "displayOrder": 6
-    },
-    {
-      "id": "17136b77-b655-4ff1-9bf1-1e7157efd9ad",
-      "title": "WitchHunt",
-      "organizer": "HopeWorks Foundation (NGO)",
-      "summary": "Top 40 Finalist in WitchHunt organized by HopeWorks Foundation (NGO).",
-      "achievedDate": "2026-06-14",
-      "proofUrl": null,
-      "displayOrder": 7
+      "imageUrl": null,
+      "linkedinUrl": null,
+      "markerType": "finalist",
+      "markerLabel": "Top 11 Finalist",
+      "sortOrder": 2,
+      "highlights": [],
+      "displayOrder": 2
     },
     {
       "id": "2737bdf3-4cc6-499f-99d4-3bad15fa83e7",
@@ -629,7 +596,80 @@
       "summary": "Shortlisted and Participated in District Round at EDII-TN - Nimirndhu Nil Hackathon Ideation Camp.",
       "achievedDate": "2026-06-20",
       "proofUrl": null,
-      "displayOrder": 8
+      "imageUrl": "achievements/edii-tn.webp",
+      "linkedinUrl": "https://lnkd.in/p/d-VWdZkq",
+      "markerType": "participant",
+      "markerLabel": "District Round",
+      "sortOrder": 3,
+      "highlights": [],
+      "displayOrder": 3
+    },
+    {
+      "id": "e10ffd3f-a417-4c9e-8b83-fe67b415d213",
+      "title": "CSBS Tech Club Presentation",
+      "organizer": "R.M.K. Engineering College - CSBS Tech Club",
+      "summary": "First Prize (Rs 5,000) at RMKEC CSBS Tech Club Presentation with teammate Dinesh Karthik L.",
+      "achievedDate": null,
+      "proofUrl": null,
+      "imageUrl": "achievements/csbs-tech-club-presentation.webp",
+      "linkedinUrl": "https://lnkd.in/p/dUSJFdPZ",
+      "markerType": "winner",
+      "markerLabel": "1st Prize",
+      "sortOrder": 4,
+      "highlights": [
+        "1st Prize — Rs 5,000",
+        "Teammate: Dinesh Karthik L"
+      ],
+      "displayOrder": 4
+    },
+    {
+      "id": "17136b77-b655-4ff1-9bf1-1e7157efd9ad",
+      "title": "WitchHunt",
+      "organizer": "HopeWorks Foundation (NGO)",
+      "summary": "Presented LOVRS (Localized Optical Visibility Restoration System) at WitchHunt Grand Finale with teammates Ashnika G and Monika T (RMK Engineering College).",
+      "achievedDate": "2026-06-14",
+      "proofUrl": null,
+      "imageUrl": "achievements/witch-hunt.webp",
+      "linkedinUrl": "https://lnkd.in/p/duB5VERu",
+      "markerType": "finalist",
+      "markerLabel": "Grand Finale",
+      "sortOrder": 5,
+      "highlights": [
+        "Top 40 Finalist",
+        "Project: LOVRS",
+        "Teammates: Ashnika G, Monika T"
+      ],
+      "displayOrder": 5
+    },
+    {
+      "id": "00a0a4cd-aea3-4b38-a177-7d8dfacd3654",
+      "title": "HackerRank Orchestrate 2026",
+      "organizer": "HackerRank",
+      "summary": "Achieved Rank 452 / 12,885 (Top 3.5%) in HackerRank Orchestrate 2026.",
+      "achievedDate": null,
+      "proofUrl": null,
+      "imageUrl": "achievements/hackerrank_orch.webp",
+      "linkedinUrl": "https://lnkd.in/p/dA7fBpWK",
+      "markerType": "competitor",
+      "markerLabel": "Top 3.5% · Rank 452",
+      "sortOrder": 6,
+      "highlights": [],
+      "displayOrder": 6
+    },
+    {
+      "id": "15cc4a82-c6c3-4664-b579-b960a2a19d74",
+      "title": "TCS CodeVita Season 13",
+      "organizer": "Tata Consultancy Services (TCS)",
+      "summary": "Achieved Global Rank 16,875 in TCS CodeVita Season 13.",
+      "achievedDate": null,
+      "proofUrl": null,
+      "imageUrl": "achievements/TCS_CodeVita_Season13_bhargava_ak.webp",
+      "linkedinUrl": "https://lnkd.in/p/d-RfM43e",
+      "markerType": "competitor",
+      "markerLabel": "Global Rank 16,875",
+      "sortOrder": 7,
+      "highlights": [],
+      "displayOrder": 7
     }
   ],
   "publications": [

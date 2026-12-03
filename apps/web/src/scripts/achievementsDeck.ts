@@ -1,12 +1,14 @@
 import { createSingletonLifecycle } from "./lifecycle";
 
 const SWIPE_THRESHOLD = 48;
+const FALLBACK_IMAGE_SRC = "/images/achievement-trophy-fallback.webp";
 
 const lifecycle = createSingletonLifecycle();
 
 /**
  * Initializes the multi-color Flashcard Deck Carousel in `#achievements`
- * with Prev/Next buttons, clickable dots, keyboard Left/Right, and touch swipe.
+ * with Prev/Next buttons, clickable dots, keyboard Left/Right, touch swipe,
+ * and CSP-safe image error fallback swapping.
  */
 export function initAchievementsDeck(): () => void {
   if (typeof window === "undefined") {
@@ -34,6 +36,26 @@ export function initAchievementsDeck(): () => void {
   const nextButtons = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-deck-next]"));
   const dots = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-deck-dot]"));
   const counterEl = section.querySelector<HTMLElement>("[data-deck-counter]");
+  const proofImages = Array.from(
+    stage.querySelectorAll<HTMLImageElement>("[data-achievement-img]")
+  );
+
+  // CSP-safe image error fallback
+  for (const img of proofImages) {
+    const applyFallback = (): void => {
+      if (img.dataset.fallbackApplied === "1") return;
+      img.dataset.fallbackApplied = "1";
+      img.src = FALLBACK_IMAGE_SRC;
+      img.alt = "";
+      img.closest("[data-achievement-frame]")?.classList.add("is-fallback");
+    };
+
+    if (img.complete && img.naturalWidth === 0) {
+      applyFallback();
+    } else {
+      img.addEventListener("error", applyFallback, { signal, once: true });
+    }
+  }
 
   const total = cards.length;
   const totalLabel = String(total).padStart(2, "0");
@@ -151,6 +173,7 @@ export function initAchievementsDeck(): () => void {
     prevButtons.length = 0;
     nextButtons.length = 0;
     dots.length = 0;
+    proofImages.length = 0;
   });
 
   return life.dispose;

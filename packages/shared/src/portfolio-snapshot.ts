@@ -31,6 +31,36 @@ const SafeHttpUrlSchema = L0SafeStringSchema.refine(
   { message: "Expected a valid http:// or https:// URL" },
 );
 
+const STORAGE_SUFFIX_REGEX = /^[a-z0-9][a-z0-9/_.-]*$/i;
+
+/**
+ * Accepts either an external http(s) URL or a safe relative storage object suffix
+ * (e.g. `achievements/yetanother.webp`) resolved via `SUPABASE_STORAGE_URL` at build/render time.
+ */
+const SafeStorageOrHttpUrlSchema = L0SafeStringSchema.refine(
+  (value) => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return false;
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+    return (
+      !trimmed.startsWith("/") &&
+      !trimmed.includes("..") &&
+      !trimmed.includes("\\") &&
+      STORAGE_SUFFIX_REGEX.test(trimmed)
+    );
+  },
+  { message: "Expected a valid http(s) URL or relative storage object path" },
+);
+
 /**
  * Resume URLs may be either an external http(s) URL or a root-relative path (e.g. `/resume`).
  */
@@ -156,6 +186,18 @@ export const SnapshotAchievementSchema = z
     summary: NonEmptyL0StringSchema,
     achievedDate: IsoDateSchema.nullable(),
     proofUrl: SafeHttpUrlSchema.nullable(),
+    imageUrl: SafeStorageOrHttpUrlSchema.nullable(),
+    linkedinUrl: SafeHttpUrlSchema.nullable(),
+    markerType: z.enum([
+      "winner",
+      "runner_up",
+      "finalist",
+      "competitor",
+      "participant",
+    ]),
+    markerLabel: NonEmptyL0StringSchema,
+    sortOrder: z.number().int(),
+    highlights: z.array(NonEmptyL0StringSchema).default([]),
     displayOrder: z.number().int(),
   })
   .strict();
