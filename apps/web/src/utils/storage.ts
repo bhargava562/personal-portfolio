@@ -1,7 +1,43 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { sanitizeHttpUrl } from "./security";
 
 interface ImportMetaWithEnv {
   env?: Record<string, string | undefined>;
+}
+
+interface WranglerConfig {
+  vars?: Record<string, unknown>;
+}
+
+let cachedWranglerStorageUrl: string | null | undefined;
+
+function readStorageUrlFromWrangler(): string | null {
+  if (cachedWranglerStorageUrl !== undefined) {
+    return cachedWranglerStorageUrl;
+  }
+
+  const candidatePaths = [
+    resolve(process.cwd(), "wrangler.jsonc"),
+    resolve(process.cwd(), "apps/web/wrangler.jsonc"),
+  ];
+
+  for (const filePath of candidatePaths) {
+    try {
+      const raw = readFileSync(filePath, "utf8");
+      const parsed = JSON.parse(raw) as WranglerConfig;
+      const value = parsed?.vars?.SUPABASE_STORAGE_URL;
+      if (typeof value === "string" && value.trim()) {
+        cachedWranglerStorageUrl = sanitizeHttpUrl(value.trim()) ?? null;
+        return cachedWranglerStorageUrl;
+      }
+    } catch {
+      // Ignore missing/unreadable wrangler.jsonc and try next candidate
+    }
+  }
+
+  cachedWranglerStorageUrl = null;
+  return null;
 }
 
 function readStorageBaseUrl(): string | null {
@@ -17,11 +53,11 @@ function readStorageBaseUrl(): string | null {
       : "";
 
   const candidate = (fromVite || fromProcess).trim();
-  if (!candidate) {
-    return null;
+  if (candidate) {
+    return sanitizeHttpUrl(candidate) ?? null;
   }
 
-  return sanitizeHttpUrl(candidate) ?? null;
+  return readStorageUrlFromWrangler();
 }
 
 /**
