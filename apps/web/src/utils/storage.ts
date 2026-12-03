@@ -12,6 +12,13 @@ interface WranglerConfig {
 
 let cachedWranglerStorageUrl: string | null | undefined;
 
+function stripJsonc(raw: string): string {
+  return raw
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/,\s*([}\]])/g, "$1");
+}
+
 function readStorageUrlFromWrangler(): string | null {
   if (cachedWranglerStorageUrl !== undefined) {
     return cachedWranglerStorageUrl;
@@ -25,7 +32,7 @@ function readStorageUrlFromWrangler(): string | null {
   for (const filePath of candidatePaths) {
     try {
       const raw = readFileSync(filePath, "utf8");
-      const parsed = JSON.parse(raw) as WranglerConfig;
+      const parsed = JSON.parse(stripJsonc(raw)) as WranglerConfig;
       const value = parsed?.vars?.SUPABASE_STORAGE_URL;
       if (typeof value === "string" && value.trim()) {
         cachedWranglerStorageUrl = sanitizeHttpUrl(value.trim()) ?? null;

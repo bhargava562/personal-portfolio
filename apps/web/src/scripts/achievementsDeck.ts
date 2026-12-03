@@ -1,4 +1,5 @@
 import { createSingletonLifecycle } from "./lifecycle";
+import { sanitizeHttpUrl } from "../utils/security";
 
 const SWIPE_THRESHOLD = 48;
 const FALLBACK_IMAGE_SRC = "/images/achievement-trophy-fallback.webp";
@@ -8,7 +9,7 @@ const lifecycle = createSingletonLifecycle();
 /**
  * Initializes the multi-color Flashcard Deck Carousel in `#achievements`
  * with Prev/Next buttons, clickable dots, keyboard Left/Right, touch swipe,
- * and CSP-safe image error fallback swapping.
+ * CSP-safe image error fallback swapping, and full-screen Lightbox preview.
  */
 export function initAchievementsDeck(): () => void {
   if (typeof window === "undefined") {
@@ -40,6 +41,97 @@ export function initAchievementsDeck(): () => void {
     stage.querySelectorAll<HTMLImageElement>("[data-achievement-img]")
   );
 
+  // Full-screen Lightbox elements
+  const lightbox = document.getElementById("achievement-lightbox");
+  const lightboxImg = document.getElementById("achievement-lightbox-img") as HTMLImageElement | null;
+  const lightboxCaption = document.getElementById("achievement-lightbox-caption");
+  const lightboxTriggers = Array.from(
+    stage.querySelectorAll<HTMLButtonElement>("[data-lightbox-trigger]")
+  );
+  const lightboxCloseEls = lightbox
+    ? Array.from(lightbox.querySelectorAll<HTMLElement>("[data-lightbox-close]"))
+    : [];
+
+  let prevBodyOverflow = "";
+  let scrollLocked = false;
+  let lastFocusedEl: HTMLElement | null = null;
+
+  const closeLightbox = (): void => {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    if (lightboxImg) {
+      lightboxImg.removeAttribute("src");
+      lightboxImg.alt = "";
+    }
+    if (lightboxCaption) {
+      lightboxCaption.textContent = "";
+    }
+    if (scrollLocked) {
+      document.body.style.overflow = prevBodyOverflow;
+      scrollLocked = false;
+    }
+    lastFocusedEl?.focus();
+    lastFocusedEl = null;
+  };
+
+  const openLightbox = (src: string, alt: string, trigger: HTMLElement): void => {
+    const safeSrc = sanitizeHttpUrl(src);
+    if (!lightbox || !lightboxImg || !safeSrc) return;
+    lastFocusedEl = trigger;
+    lightboxImg.src = safeSrc;
+    lightboxImg.alt = alt;
+    if (lightboxCaption) {
+      lightboxCaption.textContent = alt;
+    }
+    if (!scrollLocked) {
+      prevBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      scrollLocked = true;
+    }
+    lightbox.hidden = false;
+    const closeBtn = lightbox.querySelector<HTMLButtonElement>("button[data-lightbox-close]");
+    closeBtn?.focus();
+  };
+
+  for (const trigger of lightboxTriggers) {
+    trigger.addEventListener(
+      "click",
+      () => {
+        if (trigger.dataset.disabledFallback === "1") return;
+        const src = trigger.dataset.lightboxSrc ?? "";
+        const alt = trigger.dataset.lightboxAlt ?? "";
+        if (src) {
+          openLightbox(src, alt, trigger);
+        }
+      },
+      { signal }
+    );
+  }
+
+  for (const el of lightboxCloseEls) {
+    el.addEventListener("click", closeLightbox, { signal });
+  }
+
+  document.addEventListener(
+    "keydown",
+    (event: KeyboardEvent) => {
+      if (!lightbox || lightbox.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeLightbox();
+        return;
+      }
+      if (event.key === "Tab") {
+        const closeBtn = lightbox.querySelector<HTMLButtonElement>("button[data-lightbox-close]");
+        if (closeBtn) {
+          event.preventDefault();
+          closeBtn.focus();
+        }
+      }
+    },
+    { signal }
+  );
+
   // CSP-safe image error fallback
   for (const img of proofImages) {
     const applyFallback = (): void => {
@@ -48,6 +140,11 @@ export function initAchievementsDeck(): () => void {
       img.src = FALLBACK_IMAGE_SRC;
       img.alt = "";
       img.closest("[data-achievement-frame]")?.classList.add("is-fallback");
+      const trigger = img.closest<HTMLButtonElement>("[data-lightbox-trigger]");
+      if (trigger) {
+        trigger.dataset.disabledFallback = "1";
+        trigger.disabled = true;
+      }
     };
 
     if (img.complete && img.naturalWidth === 0) {
@@ -126,6 +223,7 @@ export function initAchievementsDeck(): () => void {
   }
 
   const onKeyDown = (event: KeyboardEvent): void => {
+    if (lightbox && !lightbox.hidden) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       renderDeck(currentIndex - 1);
@@ -169,11 +267,14 @@ export function initAchievementsDeck(): () => void {
   stage.addEventListener("touchend", onTouchEnd, { signal, passive: true });
 
   life.onCleanup(() => {
+    closeLightbox();
     cards.length = 0;
     prevButtons.length = 0;
     nextButtons.length = 0;
     dots.length = 0;
     proofImages.length = 0;
+    lightboxTriggers.length = 0;
+    lightboxCloseEls.length = 0;
   });
 
   return life.dispose;

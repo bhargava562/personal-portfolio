@@ -93,7 +93,7 @@ interface AchievementRow {
   organizer: string | null;
   summary: string;
   achieved_date: string | null;
-  proof_url: string | null;
+  certificate_url: string | null;
   image_url: string | null;
   linkedin_url: string | null;
   marker_type: SnapshotAchievement["markerType"];
@@ -269,7 +269,7 @@ export class SupabaseSnapshotAdapter implements PortfolioSnapshotSource {
       this.client
         .from("achievements")
         .select(
-          "id, title, organizer, summary, achieved_date, proof_url, image_url, linkedin_url, marker_type, marker_label, sort_order, highlights, display_order",
+          "id, title, organizer, summary, achieved_date, certificate_url, image_url, linkedin_url, marker_type, marker_label, sort_order, highlights, display_order",
         )
         .eq("profile_id", profileId)
         .order("sort_order", { ascending: true })
@@ -376,7 +376,7 @@ export class SupabaseSnapshotAdapter implements PortfolioSnapshotSource {
       organizer: row.organizer,
       summary: row.summary,
       achievedDate: row.achieved_date,
-      proofUrl: row.proof_url,
+      certificateUrl: row.certificate_url,
       imageUrl: normalizeAchievementImageRef(row.image_url),
       linkedinUrl: row.linkedin_url,
       markerType: row.marker_type,

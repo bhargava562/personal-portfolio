@@ -185,7 +185,7 @@ export const SnapshotAchievementSchema = z
     organizer: NonEmptyL0StringSchema.nullable(),
     summary: NonEmptyL0StringSchema,
     achievedDate: IsoDateSchema.nullable(),
-    proofUrl: SafeHttpUrlSchema.nullable(),
+    certificateUrl: SafeHttpUrlSchema.nullable(),
     imageUrl: SafeStorageOrHttpUrlSchema.nullable(),
     linkedinUrl: SafeHttpUrlSchema.nullable(),
     markerType: z.enum([

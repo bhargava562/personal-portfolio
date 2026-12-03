@@ -145,7 +145,7 @@ export function encodePortfolioSnapshot(raw: PortfolioSnapshot): {
         organizer: normalizeOptionalString(item.organizer),
         summary: item.summary.trim(),
         achievedDate: normalizeDate(item.achievedDate),
-        proofUrl: normalizeOptionalString(item.proofUrl),
+        certificateUrl: normalizeOptionalString(item.certificateUrl),
         imageUrl: normalizeOptionalString(item.imageUrl),
         linkedinUrl: normalizeOptionalString(item.linkedinUrl),
         markerType: item.markerType,

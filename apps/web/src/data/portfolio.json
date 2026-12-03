@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T12:40:11.744Z",
+  "generatedAt": "2026-12-03T14:28:32.452Z",
   "profile": {
     "id": "b0af9506-cc95-47c7-850b-f28e06c2fdae",
     "slug": "main",
@@ -563,15 +563,19 @@
       "id": "1be887e0-9a80-47db-8733-3a6fff86d962",
       "title": "Yet Another Hackathon 26",
       "organizer": "Sri Venkateswara College of Engineering",
-      "summary": "2nd Runner-Up (Rs 15,000) at Yet Another Hackathon 26 hosted by Sri Venkateswara College of Engineering.",
+      "summary": "2nd Runner-Up (Rs 15,000) at Yet Another Hackathon 26 hosted by SVCE ACM Student Chapter at TANSAM Tidel Park",
       "achievedDate": "2026-02-21",
-      "proofUrl": null,
+      "certificateUrl": "https://drive.google.com/file/d/1qBooJOub31M-3foz2Nl9BKIcMQAMjqNb/view?usp=drive_link",
       "imageUrl": "achievements/yetanother.webp",
       "linkedinUrl": "https://lnkd.in/p/dk4qSVec",
       "markerType": "runner_up",
       "markerLabel": "2nd Runner-Up",
       "sortOrder": 1,
-      "highlights": [],
+      "highlights": [
+        "Project : BlockSafe",
+        "Teammates : Bhaargav KC, Hari Prasanth TS, Dinesh Karthik L",
+        "Prize Amount = Rs 15000"
+      ],
       "displayOrder": 1
     },
     {
@@ -580,13 +584,16 @@
       "organizer": "Indian Overseas Bank",
       "summary": "Top 11 Finalist at IOB - CyberNova Hackathon (PSB Hackathon Series) by Indian Overseas Bank.",
       "achievedDate": "2026-08-20",
-      "proofUrl": null,
+      "certificateUrl": null,
       "imageUrl": null,
       "linkedinUrl": null,
       "markerType": "finalist",
       "markerLabel": "Top 11 Finalist",
       "sortOrder": 2,
-      "highlights": [],
+      "highlights": [
+        "Project : Muskets Containment Radar",
+        "Teammates : Bhaargav KC, Chilaka Deekshitha, Ashnika G"
+      ],
       "displayOrder": 2
     },
     {
@@ -595,30 +602,34 @@
       "organizer": "Entrepreneurship Development and Innovation Institute Tamil Nadu (EDII-TN) - Govt of Tamil Nadu",
       "summary": "Shortlisted and Participated in District Round at EDII-TN - Nimirndhu Nil Hackathon Ideation Camp.",
       "achievedDate": "2026-06-20",
-      "proofUrl": null,
+      "certificateUrl": "https://drive.google.com/file/d/1JWNCW2lPe3VEiodWFMKW0P9oyJsXKUQ9/view?usp=drive_link",
       "imageUrl": "achievements/edii-tn.webp",
       "linkedinUrl": "https://lnkd.in/p/d-VWdZkq",
       "markerType": "participant",
       "markerLabel": "District Round",
       "sortOrder": 3,
-      "highlights": [],
+      "highlights": [
+        "Startup Idea: TN-EPIC Tourism Platform",
+        "Teammates: Bhaargav KC, Hari Prasanth TS, Dinesh Karthik L"
+      ],
       "displayOrder": 3
     },
     {
       "id": "e10ffd3f-a417-4c9e-8b83-fe67b415d213",
       "title": "CSBS Tech Club Presentation",
       "organizer": "R.M.K. Engineering College - CSBS Tech Club",
-      "summary": "First Prize (Rs 5,000) at RMKEC CSBS Tech Club Presentation with teammate Dinesh Karthik L.",
+      "summary": "First Prize (Rs 5,000) at RMKEC CSBS Tech Club Presentation.",
       "achievedDate": null,
-      "proofUrl": null,
+      "certificateUrl": "https://drive.google.com/file/d/1zl89RePPRDJEAKiANDJWmNdkCegOVqc5/view?usp=drive_link",
       "imageUrl": "achievements/csbs-tech-club-presentation.webp",
       "linkedinUrl": "https://lnkd.in/p/dUSJFdPZ",
       "markerType": "winner",
       "markerLabel": "1st Prize",
       "sortOrder": 4,
       "highlights": [
-        "1st Prize — Rs 5,000",
-        "Teammate: Dinesh Karthik L"
+        "Project Paper: Uniflow",
+        "Teammate: Dinesh Karthik L",
+        "Prize Amount: Rs 5000"
       ],
       "displayOrder": 4
     },
@@ -626,18 +637,17 @@
       "id": "17136b77-b655-4ff1-9bf1-1e7157efd9ad",
       "title": "WitchHunt",
       "organizer": "HopeWorks Foundation (NGO)",
-      "summary": "Presented LOVRS (Localized Optical Visibility Restoration System) at WitchHunt Grand Finale with teammates Ashnika G and Monika T (RMK Engineering College).",
+      "summary": "Presented LOVRS (Localized Optical Visibility Restoration System) at WitchHunt Grand Finale.",
       "achievedDate": "2026-06-14",
-      "proofUrl": null,
+      "certificateUrl": "https://drive.google.com/file/d/1MPukG6IDmpRkG6dx0u8a4nz0igSh4QJZ/view?usp=drive_link",
       "imageUrl": "achievements/witch-hunt.webp",
       "linkedinUrl": "https://lnkd.in/p/duB5VERu",
       "markerType": "finalist",
-      "markerLabel": "Grand Finale",
+      "markerLabel": "Top 40 Finalist",
       "sortOrder": 5,
       "highlights": [
-        "Top 40 Finalist",
         "Project: LOVRS",
-        "Teammates: Ashnika G, Monika T"
+        "Teammates: Chilaka Deekshitha, Ashnika G, Monika T"
       ],
       "displayOrder": 5
     },
@@ -646,8 +656,8 @@
       "title": "HackerRank Orchestrate 2026",
       "organizer": "HackerRank",
       "summary": "Achieved Rank 452 / 12,885 (Top 3.5%) in HackerRank Orchestrate 2026.",
-      "achievedDate": null,
-      "proofUrl": null,
+      "achievedDate": "2026-05-15",
+      "certificateUrl": null,
       "imageUrl": "achievements/hackerrank_orch.webp",
       "linkedinUrl": "https://lnkd.in/p/dA7fBpWK",
       "markerType": "competitor",
@@ -661,8 +671,8 @@
       "title": "TCS CodeVita Season 13",
       "organizer": "Tata Consultancy Services (TCS)",
       "summary": "Achieved Global Rank 16,875 in TCS CodeVita Season 13.",
-      "achievedDate": null,
-      "proofUrl": null,
+      "achievedDate": "2026-07-09",
+      "certificateUrl": "https://drive.google.com/file/d/1N2X1EiECdRuu5Gpk1_uw5yKxBJ4mjXST/view?usp=drive_link",
       "imageUrl": "achievements/TCS_CodeVita_Season13_bhargava_ak.webp",
       "linkedinUrl": "https://lnkd.in/p/d-RfM43e",
       "markerType": "competitor",
