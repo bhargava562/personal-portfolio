@@ -1,11 +1,14 @@
 import { sanitizeHttpUrl } from "./security";
 
+interface ImportMetaWithEnv {
+  env?: Record<string, string | undefined>;
+}
+
 function readStorageBaseUrl(): string | null {
+  const viteEnv = (import.meta as unknown as ImportMetaWithEnv).env;
   const fromVite =
-    typeof import.meta !== "undefined" &&
-    typeof import.meta.env !== "undefined" &&
-    typeof import.meta.env.SUPABASE_STORAGE_URL === "string"
-      ? import.meta.env.SUPABASE_STORAGE_URL
+    typeof viteEnv?.SUPABASE_STORAGE_URL === "string"
+      ? viteEnv.SUPABASE_STORAGE_URL
       : "";
   const fromProcess =
     typeof process !== "undefined" &&
